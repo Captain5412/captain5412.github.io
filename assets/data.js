@@ -19,17 +19,20 @@ window.SITE = {
   since: 2018,
   lang: "zh-CN",
 
-  // 👇 链接（部署前请把带「示例/你的UID」的占位地址换成真实地址）
-  email: "hello@example.com",
-  siteUrl: "https://mccaptain5412.github.io",
-  github: "https://github.com/MCcaptain5412",
-  bilibili: "https://space.bilibili.com/你的UID",
+  // 👇 链接
+  email: "captain5412@163.com",
+  siteUrl: "https://captain5412.github.io",
+  github: "https://github.com/Captain5412",
+  bilibili: "https://space.bilibili.com/489185984",
+  studio: "https://ctnstudios.top",
+  studioLogo: "assets/ctn-logo.svg",
 
   // 社交入口（留空则不显示）
   socials: [
-    { label: "哔哩哔哩", url: "https://space.bilibili.com/你的UID", icon: "bilibili" },
-    { label: "GitHub", url: "https://github.com/MCcaptain5412", icon: "github" },
-    { label: "邮箱", url: "mailto:hello@example.com", icon: "mail" },
+    { label: "哔哩哔哩", url: "https://space.bilibili.com/489185984", icon: "bilibili" },
+    { label: "星屹工作室", url: "https://ctnstudios.top", icon: "studio", logo: "assets/ctn-logo.svg" },
+    { label: "GitHub", url: "https://github.com/Captain5412", icon: "github" },
+    { label: "邮箱", url: "mailto:captain5412@163.com", icon: "mail" },
     { label: "RSS", url: "rss.xml", icon: "rss" }
   ],
 
@@ -57,28 +60,30 @@ window.SITE = {
       name: "星屹工作室 · CTN STUDIO",
       desc: "2018 年 1 月正式成立，由星零大队长担任创始人兼室长。围绕像素美术、建模与游戏相关创作持续产出。",
       tags: ["2018.01 成立", "创始人兼室长"],
-      url: "",
+      logo: "assets/ctn-logo.svg",
+      url: "https://ctnstudios.top",
       accent: "mint"
     },
     {
       name: "哔哩哔哩 · 游戏类自媒体",
       desc: "以「大队长」的身份在 B 站进行游戏类内容创作，分享游戏体验与创作相关的内容。",
       tags: ["自媒体", "游戏", "视频"],
-      url: "https://space.bilibili.com/你的UID",
+      url: "https://space.bilibili.com/489185984",
       accent: "amber"
     },
     {
       name: "个人博客主页",
       desc: "你现在看到的这个站点：零依赖、纯静态，托管在 GitHub Pages，用来汇总作品、笔记与创作轨迹。",
       tags: ["GitHub Pages", "HTML", "CSS"],
-      url: "https://github.com/MCcaptain5412",
+      url: "https://github.com/Captain5412",
       accent: "indigo"
     }
   ],
 
   // 友情链接
   friendLinks: [
-    { name: "哔哩哔哩", url: "https://www.bilibili.com", desc: "游戏与创作内容" },
-    { name: "GitHub", url: "https://github.com", desc: "代码与开源社区" }
+    { name: "星屹工作室 · CTN STUDIO", url: "https://ctnstudios.top", desc: "工作室官网", logo: "assets/ctn-logo.svg" },
+    { name: "哔哩哔哩 · 星零大队长", url: "https://space.bilibili.com/489185984", desc: "游戏与创作内容" },
+    { name: "GitHub · Captain5412", url: "https://github.com/Captain5412", desc: "代码与开源社区" }
   ]
 };

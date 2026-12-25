@@ -67,6 +67,11 @@
     $("#footerYear").textContent = new Date().getFullYear();
 
     if (SITE.github) $("#headerGithub").href = SITE.github;
+    const statusLink = $("#heroStatusLink");
+    if (statusLink) {
+      if (SITE.studio) statusLink.href = SITE.studio;
+      else statusLink.removeAttribute("href");
+    }
 
     const years = Math.max(1, new Date().getFullYear() - (Number(SITE.since) || new Date().getFullYear()) + 1);
     $("#statPosts").textContent = POSTS.length;
@@ -110,7 +115,7 @@
     $("#projectGrid").innerHTML = (SITE.projects || []).map((p) => {
       const accent = ["mint", "amber", "indigo"].includes(p.accent) ? p.accent : "mint";
       return `<div class="project-card reveal">
-        <div class="project-icon ${accent}">${esc((p.name || "P").charAt(0))}</div>
+        <div class="project-icon ${accent}">${p.logo ? `<img class="ctn-logo project-logo" src="${esc(p.logo)}" alt="" width="28" height="28">` : esc((p.name || "P").charAt(0))}</div>
         <h3>${esc(p.name)}</h3>
         <p>${esc(p.desc)}</p>
         <div class="project-foot">
@@ -125,17 +130,19 @@
     const bilibili = SITE.bilibili || (socials.find((s) => s.icon === "bilibili") || {}).url;
     $("#contactActions").innerHTML = `
       ${bilibili ? `<a class="btn btn-primary" href="${esc(bilibili)}" target="_blank" rel="noopener noreferrer">${icon("bilibili")} 哔哩哔哩</a>` : ""}
+      ${SITE.studio ? `<a class="btn btn-ghost" href="${esc(SITE.studio)}" target="_blank" rel="noopener noreferrer">${SITE.studioLogo ? `<img class="ctn-logo btn-logo" src="${esc(SITE.studioLogo)}" alt="" width="17" height="17">` : icon("studio")} 星屹工作室</a>` : ""}
       ${SITE.email ? `<a class="btn btn-ghost" href="mailto:${esc(SITE.email)}">${icon("mail")} 给我写信</a>` : ""}
       ${SITE.github ? `<a class="btn btn-ghost" href="${esc(SITE.github)}" target="_blank" rel="noopener noreferrer">${icon("github")} GitHub</a>` : ""}
       ${socials.some((s) => s.icon === "rss") ? `<a class="btn btn-ghost" href="rss.xml">${icon("rss")} RSS 订阅</a>` : ""}
     `;
     $("#friendLinks").innerHTML = (SITE.friendLinks || []).map((l) => `
       <a class="friend-link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">
-        <strong>${esc(l.name)}</strong><small>${esc(l.desc || "")}</small>
+        ${l.logo ? `<img class="ctn-logo friend-logo" src="${esc(l.logo)}" alt="" width="18" height="18">` : ""}
+        <span><strong>${esc(l.name)}</strong><small>${esc(l.desc || "")}</small></span>
       </a>`).join("");
 
     $("#footerSocials").innerHTML = socials.map((s) => `
-      <a class="footer-social" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.label)}" aria-label="${esc(s.label)}">${icon(s.icon || "arrow")}</a>
+      <a class="footer-social" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.label)}" aria-label="${esc(s.label)}">${s.logo ? `<img class="ctn-logo footer-social-logo" src="${esc(s.logo)}" alt="" width="18" height="18">` : icon(s.icon || "arrow")}</a>
     `).join("");
   }
 

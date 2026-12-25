@@ -31,8 +31,11 @@
 │   ├── posts-content.js        # 自动生成的文章正文包
 │   ├── works-index.js          # 自动生成的作品索引（页面直接加载）
 │   ├── works-content.js        # 自动生成的作品详情正文包
-│   ├── avatar.png              # ★ 头像模板（512×512 PNG）
-│   ├── favicon.png             # ★ 网站图标模板（128×128 PNG）
+│   ├── avatar.png              # ★ 个人头像（1024×1024 PNG，同名覆盖即可）
+│   ├── favicon.png             # ★ 网站图标（256×256 PNG，星零 Fumo 像素版）
+│   ├── favicon-32.png          # ★ 网站图标（32×32 PNG，浏览器标签精确尺寸）
+│   ├── ctn-logo.svg            # 星屹工作室 Logo（矢量，页面内使用）
+│   ├── ctn-logo.png            # 星屹工作室 Logo（512×512 透明底 PNG）
 │   ├── style.css
 │   └── app.js
 ├── scripts/build-posts.js      # 扫描 posts/*.md 与 works/*.md 生成索引与 RSS
@@ -137,28 +140,31 @@ image: ""
 | 文件 | 当前尺寸 | 用途与建议 |
 | --- | --- | --- |
 | `assets/avatar.png` | 512 × 512 PNG | 首页装饰卡片与「关于我」头像；建议正方形，圆形裁切显示，透明背景 |
-| `assets/favicon.png` | 128 × 128 PNG | 浏览器标签页图标、手机添加到主屏幕图标；建议正方形，可用 512×512 |
+| `assets/favicon.png` | 256 × 256 PNG | 浏览器标签页图标（大尺寸）、手机添加到主屏幕图标 |
+| `assets/favicon-32.png` | 32 × 32 PNG | 浏览器标签页精确尺寸图标 |
 
-当前放的是与站点配色一致的星芒默认图，可随时替换成你的照片或像素头像。
+`assets/avatar.png` 已换成你的像素头像（1024×1024 PNG），以圆形裁切显示并保留像素锐利感；`assets/favicon.png` 与 `assets/favicon-32.png` 已换成星零 Fumo 像素图标（按 32×32 逻辑像素整数倍缩放，边缘不糊），以后换图标保持正方形、按同名覆盖这两个文件即可。
+工作室 Logo 另存两份：`assets/ctn-logo.svg`（矢量，页面内品牌位使用）与 `assets/ctn-logo.png`（512×512 透明底 PNG）。Logo 在深色模式下会自动反白显示。
 
 ## 🚀 部署到 GitHub Pages
 
-### 第一步：确认占位信息
+### 第一步：确认站点链接
 
-打开 `assets/data.js`，部署前请确认或修改：
+所有个人信息与链接都已填好，集中在 `assets/data.js`：
 
 | 字段 | 当前值 | 说明 |
 | --- | --- | --- |
-| `bilibili` 与 `socials` 中的 B 站链接 | `https://space.bilibili.com/你的UID` | **必改**，换成你的 B 站空间真实 UID |
-| `email` 与 `socials` 中的邮箱 | `hello@example.com` | **必改**，换成你的联系邮箱 |
-| `github` / `siteUrl` | `https://github.com/MCcaptain5412` / `https://mccaptain5412.github.io` | 如 GitHub 用户名不同请同步修正 |
+| `bilibili` | `https://space.bilibili.com/489185984` | B 站空间 |
+| `studio` | `https://ctnstudios.top` | 星屹工作室官网 |
+| `email` | `captain5412@163.com` | 联系邮箱 |
+| `github` / `siteUrl` | `https://github.com/Captain5412` / `https://captain5412.github.io` | GitHub 主页与博客地址 |
 
 作品清单已独立到 `works/` 文件夹（10 件代表作与纹理包已填好）；新增作品只需往该文件夹放一个 `.md` 文件。
 
 ### 第二步：创建仓库
 
 1. 登录 GitHub，点击右上角 **+ → New repository**
-2. 仓库名填 `你的用户名.github.io`（网址即 `https://你的用户名.github.io`）
+2. 仓库名填 `Captain5412.github.io`（网址即 `https://captain5412.github.io`）
 3. 选择 **Public**，不勾选 README / LICENSE / .gitignore，点击 Create
 
 > 用别的仓库名也可以，网址会变成 `https://你的用户名.github.io/仓库名`，需把 `assets/data.js` 的 `siteUrl` 加上仓库名后缀。
@@ -176,7 +182,7 @@ git init
 git add .
 git commit -m "init blog"
 git branch -M main
-git remote add origin https://github.com/你的用户名/你的用户名.github.io.git
+git remote add origin https://github.com/Captain5412/Captain5412.github.io.git
 git push -u origin main
 ```
 

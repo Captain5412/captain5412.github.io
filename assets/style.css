@@ -149,6 +149,8 @@ img { max-width: 100%; }
   padding: 5px 13px; border-radius: 999px; font-size: 13px; font-weight: 500;
   background: var(--accent-soft); color: var(--accent); margin-bottom: 22px;
 }
+a.status-pill { text-decoration: none; transition: transform .2s ease, box-shadow .2s ease; }
+a.status-pill[href]:hover { transform: translateY(-1px); box-shadow: 0 4px 14px var(--accent-soft); }
 .status-pill .dot {
   width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
   box-shadow: 0 0 0 4px var(--accent-soft); animation: pulse 2.4s infinite;
@@ -361,12 +363,23 @@ img { max-width: 100%; }
 .links-block { margin-top: 42px; padding-top: 26px; border-top: 1px solid var(--line); }
 .friend-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
 .friend-link {
-  display: flex; flex-direction: column; align-items: flex-start; padding: 10px 18px;
+  display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 10px 18px;
   border: 1px solid var(--line); border-radius: 10px; transition: border-color .2s, transform .2s;
 }
+.friend-link > span { display: flex; flex-direction: column; align-items: flex-start; }
 .friend-link:hover { border-color: var(--accent); transform: translateY(-2px); }
 .friend-link strong { font-size: 14px; }
 .friend-link small { font-size: 12px; color: var(--muted); }
+
+/* ---------------- CTN 工作室 Logo ---------------- */
+.ctn-logo { display: inline-block; vertical-align: middle; object-fit: contain; flex: none; }
+html[data-theme="dark"] .ctn-logo { filter: invert(1); }
+.brand-logo { width: 13px; height: 13px; margin-right: 2px; }
+.footer-logo { width: 18px; height: 18px; }
+.project-icon .ctn-logo { width: 28px; height: 28px; filter: invert(1); }
+.btn-logo { width: 17px; height: 17px; }
+.friend-logo { width: 18px; height: 18px; }
+.footer-social-logo { width: 17px; height: 17px; }
 
 /* ---------------- 文章详情 ---------------- */
 .post-view { padding: 40px 0 88px; }
@@ -581,11 +594,11 @@ img { max-width: 100%; }
 
 /* ---------------- PNG 头像模板 ---------------- */
 .visual-avatar { overflow: hidden; padding: 0; }
-.avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; image-rendering: pixelated; }
 .about-person { display: flex; align-items: center; gap: 14px; margin: 22px 0 6px; }
 .about-avatar {
   width: 72px; height: 72px; border-radius: 50%; object-fit: cover; flex: none;
-  border: 3px solid var(--surface); box-shadow: var(--shadow-sm);
+  border: 3px solid var(--surface); box-shadow: var(--shadow-sm); image-rendering: pixelated;
 }
 .about-person strong { display: block; font-size: 18px; line-height: 1.4; }
 .about-person small { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
