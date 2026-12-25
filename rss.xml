@@ -1,15 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>星零的个人博客</title>
-    <link>https://your-username.github.io</link>
-    <description>星零的个人博客，分享前端开发、效率工具、设计思考与长期主义实践。</description>
+    <title>星零大队长 · 星屹工作室 CTN STUDIO</title>
+    <link>https://mccaptain5412.github.io</link>
+    <description>星零大队长（MCcaptain5412 / Xingling）的个人博客。星屹工作室（CTN STUDIO）创始人兼室长，记录像素美术、建模、纹理创作与游戏自媒体的作品与思考。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Fri, 25 Dec 2026 16:17:19 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 16:23:23 GMT</lastBuildDate>
+    <item>
+      <title>星屹工作室（CTN STUDIO）：从 2018 到现在</title>
+      <link>https://mccaptain5412.github.io/#/post/ctn-studio-creation-notes</link>
+      <guid isPermaLink="true">https://mccaptain5412.github.io/#/post/ctn-studio-creation-notes</guid>
+      <pubDate>Mon, 21 Dec 2026 16:00:00 GMT</pubDate>
+      <description>从 2018 年 1 月成立至今，一路上完成了不少作品与纹理包。借这个博客，把创作轨迹整理成一份清单。</description>
+      <category>星屹工作室</category>
+      <category>作品</category>
+      <category>随笔</category>
+    </item>
     <item>
       <title>用 GitHub Pages 搭建个人博客：从零到上线</title>
-      <link>https://your-username.github.io/#/post/github-pages-blog-guide</link>
-      <guid isPermaLink="true">https://your-username.github.io/#/post/github-pages-blog-guide</guid>
+      <link>https://mccaptain5412.github.io/#/post/github-pages-blog-guide</link>
+      <guid isPermaLink="true">https://mccaptain5412.github.io/#/post/github-pages-blog-guide</guid>
       <pubDate>Thu, 17 Dec 2026 16:00:00 GMT</pubDate>
       <description>不需要服务器、不需要数据库、也不需要每月付费。用不到十分钟，把一个静态博客变成能被全世界访问的网址。</description>
       <category>GitHub</category>
@@ -17,50 +27,43 @@
       <category>静态网站</category>
     </item>
     <item>
-      <title>我如何设计自己的工作流：从想法到落地</title>
-      <link>https://your-username.github.io/#/post/my-workflow-from-idea-to-ship</link>
-      <guid isPermaLink="true">https://your-username.github.io/#/post/my-workflow-from-idea-to-ship</guid>
-      <pubDate>Sat, 28 Nov 2026 16:00:00 GMT</pubDate>
-      <description>灵感从来不缺，缺的是把它变成成品的路径。分享一套让我持续产出、又不至于把自己耗干的个人流程。</description>
-      <category>效率</category>
+      <title>像素美术笔记：用有限的格子讲清楚一件事</title>
+      <link>https://mccaptain5412.github.io/#/post/pixel-art-limited-pixels</link>
+      <guid isPermaLink="true">https://mccaptain5412.github.io/#/post/pixel-art-limited-pixels</guid>
+      <pubDate>Fri, 13 Nov 2026 16:00:00 GMT</pubDate>
+      <description>像素越少，每一个格子的责任越重。聊聊我在像素绘制里反复提醒自己的几件事。</description>
+      <category>像素美术</category>
+      <category>创作笔记</category>
+    </item>
+    <item>
+      <title>纹理包制作笔记：从色板到可复用的材质</title>
+      <link>https://mccaptain5412.github.io/#/post/texture-pack-workflow</link>
+      <guid isPermaLink="true">https://mccaptain5412.github.io/#/post/texture-pack-workflow</guid>
+      <pubDate>Sun, 27 Sep 2026 16:00:00 GMT</pubDate>
+      <description>参与《经典混合》《晶格师》《星落之晶》等纹理包后，整理一套关于统一风格与复用性的工作思路。</description>
+      <category>纹理包</category>
+      <category>材质</category>
+      <category>创作笔记</category>
+    </item>
+    <item>
+      <title>在 B 站做游戏类内容：关于表达与节奏</title>
+      <link>https://mccaptain5412.github.io/#/post/game-content-on-bilibili</link>
+      <guid isPermaLink="true">https://mccaptain5412.github.io/#/post/game-content-on-bilibili</guid>
+      <pubDate>Sun, 02 Aug 2026 16:00:00 GMT</pubDate>
+      <description>做创作和做视频其实是同一件事：先想清楚要传达什么，再决定怎么把它讲出来。</description>
+      <category>哔哩哔哩</category>
+      <category>自媒体</category>
+      <category>随笔</category>
+    </item>
+    <item>
+      <title>关于长期创作：工作室这几年教会我的事</title>
+      <link>https://mccaptain5412.github.io/#/post/studio-long-term-creation</link>
+      <guid isPermaLink="true">https://mccaptain5412.github.io/#/post/studio-long-term-creation</guid>
+      <pubDate>Mon, 18 May 2026 16:00:00 GMT</pubDate>
+      <description>从 2018 年 1 月到今天，靠的不是某一次的灵感爆发，而是一次次把事情做完。</description>
+      <category>星屹工作室</category>
       <category>方法论</category>
-    </item>
-    <item>
-      <title>极简主义编程：少即是多的实践</title>
-      <link>https://your-username.github.io/#/post/minimalist-programming</link>
-      <guid isPermaLink="true">https://your-username.github.io/#/post/minimalist-programming</guid>
-      <pubDate>Sun, 11 Oct 2026 16:00:00 GMT</pubDate>
-      <description>代码量不是成就，能被下一个人（包括三个月后的自己）一眼看懂，才是。聊聊我在写码时刻意做的减法。</description>
-      <category>编程</category>
-      <category>设计思考</category>
-    </item>
-    <item>
-      <title>CSS 布局速查：Grid 与 Flexbox 到底怎么选</title>
-      <link>https://your-username.github.io/#/post/css-grid-vs-flexbox</link>
-      <guid isPermaLink="true">https://your-username.github.io/#/post/css-grid-vs-flexbox</guid>
-      <pubDate>Fri, 04 Sep 2026 16:00:00 GMT</pubDate>
-      <description>一句话记住区别：Flexbox 管一条线，Grid 管一张面。附上几个我日常最常复制的布局片段。</description>
-      <category>CSS</category>
-      <category>前端</category>
-      <category>速查</category>
-    </item>
-    <item>
-      <title>2026 年读书笔记：那些让我停下来重读的句子</title>
-      <link>https://your-username.github.io/#/post/reading-notes-2026</link>
-      <guid isPermaLink="true">https://your-username.github.io/#/post/reading-notes-2026</guid>
-      <pubDate>Mon, 20 Jul 2026 16:00:00 GMT</pubDate>
-      <description>今年读得不算多，但有几本书反复翻。整理摘录和想法，也顺便复盘一下自己看待问题的方式有没有变化。</description>
-      <category>读书</category>
       <category>随笔</category>
-    </item>
-    <item>
-      <title>写给未来的自己：关于长期主义</title>
-      <link>https://your-username.github.io/#/post/letter-to-future-self</link>
-      <guid isPermaLink="true">https://your-username.github.io/#/post/letter-to-future-self</guid>
-      <pubDate>Tue, 07 Apr 2026 16:00:00 GMT</pubDate>
-      <description>不谈宏大的目标，只记下此刻真正想守住的几个习惯和几种心态，留给几年后的自己对照。</description>
-      <category>随笔</category>
-      <category>生活</category>
     </item>
   </channel>
 </rss>

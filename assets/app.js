@@ -38,29 +38,59 @@
 
   /* ---------------- 站点基础信息 ---------------- */
   function initSite() {
-    document.title = `${SITE.siteTitle || "个人博客"} · ${SITE.tagline || ""}`;
+    document.title = SITE.siteTitle || "个人博客";
     document.documentElement.lang = SITE.lang || "zh-CN";
     const meta = $('meta[name="description"]');
     if (meta && SITE.description) meta.content = SITE.description;
+    const ogTitle = $('meta[property="og:title"]');
+    if (ogTitle && SITE.siteTitle) ogTitle.content = SITE.siteTitle;
+    const ogDesc = $('meta[property="og:description"]');
+    if (ogDesc && SITE.tagline) ogDesc.content = SITE.tagline;
 
     const mark = SITE.name ? SITE.name.trim().charAt(0) : "星";
     $("#brandMark").textContent = mark;
     $("#footerMark").textContent = mark;
     $("#visualAvatar").textContent = mark;
-    $("#brandName").textContent = SITE.name || "星零";
-    $("#footerName").textContent = SITE.name || "星零";
-    $("#heroName").textContent = SITE.name || "星零";
-    $("#heroStatus").textContent = SITE.status || "开放交流与协作";
+    $("#brandName").textContent = SITE.name || "星零大队长";
+    $("#footerName").textContent = SITE.name || "星零大队长";
+    $("#heroName").textContent = SITE.shortName || SITE.name || "星零大队长";
+    $("#heroStatus").textContent = SITE.status || "持续创作中";
+    $("#heroRole").textContent = SITE.role || "";
     $("#heroTagline").textContent = SITE.tagline || "";
+    $("#heroIntro").textContent = SITE.heroIntro || "";
+    $("#heroEnglish").textContent = SITE.englishName || "";
+    $("#heroAliases").textContent = (SITE.aliases || []).join(" / ");
     $("#footerYear").textContent = new Date().getFullYear();
 
     if (SITE.github) $("#headerGithub").href = SITE.github;
 
     const years = Math.max(1, new Date().getFullYear() - (Number(SITE.since) || new Date().getFullYear()) + 1);
     $("#statPosts").textContent = POSTS.length;
-    $("#statTags").textContent = new Set(POSTS.flatMap((p) => p.tags || [])).size;
+    $("#statWorks").textContent = (SITE.works || []).length;
     $("#statProjects").textContent = (SITE.projects || []).length;
     $("#statYears").textContent = years;
+
+    // 作品与纹理包
+    const works = SITE.works || [];
+    const games = works.filter((w) => w.type !== "texture");
+    const textures = works.filter((w) => w.type === "texture");
+    $("#worksCountBadge").textContent = `共 ${works.length} 项`;
+    $("#gameWorksGrid").innerHTML = games.map((w, i) => `
+      <div class="work-card reveal">
+        <span class="work-index">${String(i + 1).padStart(2, "0")}</span>
+        <div class="work-info">
+          <h4 class="work-name">${esc(w.name)}</h4>
+          <span class="work-role">${esc(w.role)}</span>
+        </div>
+      </div>`).join("");
+    $("#textureWorksGrid").innerHTML = textures.map((w) => `
+      <div class="texture-card reveal">
+        <span class="texture-icon" aria-hidden="true">▦</span>
+        <div>
+          <strong>${esc(w.name)}</strong>
+          <small>${esc(w.role)}</small>
+        </div>
+      </div>`).join("");
 
     // 关于我
     $("#aboutIntro").innerHTML = (SITE.about?.intro || []).map((p) => `<p>${esc(p)}</p>`).join("");
@@ -88,8 +118,10 @@
 
     // 联系与友情链接
     const socials = SITE.socials || [];
+    const bilibili = SITE.bilibili || (socials.find((s) => s.icon === "bilibili") || {}).url;
     $("#contactActions").innerHTML = `
-      ${SITE.email ? `<a class="btn btn-primary" href="mailto:${esc(SITE.email)}">${icon("mail")} 给我写信</a>` : ""}
+      ${bilibili ? `<a class="btn btn-primary" href="${esc(bilibili)}" target="_blank" rel="noopener noreferrer">${icon("bilibili")} 哔哩哔哩</a>` : ""}
+      ${SITE.email ? `<a class="btn btn-ghost" href="mailto:${esc(SITE.email)}">${icon("mail")} 给我写信</a>` : ""}
       ${SITE.github ? `<a class="btn btn-ghost" href="${esc(SITE.github)}" target="_blank" rel="noopener noreferrer">${icon("github")} GitHub</a>` : ""}
       ${socials.some((s) => s.icon === "rss") ? `<a class="btn btn-ghost" href="rss.xml">${icon("rss")} RSS 订阅</a>` : ""}
     `;
@@ -292,7 +324,7 @@
     $("#postView").hidden = false;
     $("#readProgress").style.width = "0px";
 
-    document.title = `${post.title} · ${SITE.siteTitle || "个人博客"}`;
+    document.title = `${post.title} · ${SITE.name || "个人博客"}`;
     const meta = $('meta[name="description"]');
     if (meta) meta.content = post.excerpt || SITE.description || "";
 
@@ -329,7 +361,7 @@
     $("#postView").hidden = true;
     $("#homeView").hidden = false;
     $("#readProgress").style.width = "0px";
-    document.title = `${SITE.siteTitle || "个人博客"} · ${SITE.tagline || ""}`;
+    document.title = SITE.siteTitle || "个人博客";
     setActiveNav("home");
   }
   function setActiveNav(key) {

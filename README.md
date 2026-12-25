@@ -1,6 +1,8 @@
-# 个人博客主页
+# 星零大队长 · 个人博客主页
 
 一个零依赖、纯静态的个人博客，专为 GitHub Pages 设计。不需要构建工具、不需要服务器、不需要每月付费，推送代码即自动更新。
+
+已写入的身份信息：星零大队长（MCcaptain5412 / Xingling），星屹工作室（CTN STUDIO）创始人兼室长，像素美术 / 建模 / 纹理包 / 哔哩哔哩游戏类自媒体创作者，以及代表作与纹理包清单。
 
 ## 特性
 
@@ -17,10 +19,11 @@
 .
 ├── index.html          # 页面结构
 ├── assets/
-│   ├── data.js         # ★ 所有个人信息、项目与文章都在这里
+│   ├── data.js         # ★ 所有个人信息、作品、项目与文章都在这里
 │   ├── style.css       # 样式
 │   ├── app.js          # 交互逻辑
 │   └── favicon.svg     # 站点图标
+├── scripts/gen-rss.js  # 重新生成 RSS 的脚本
 ├── rss.xml             # RSS 订阅源
 ├── .nojekyll           # 让 GitHub Pages 直接托管文件
 └── README.md
@@ -30,18 +33,17 @@
 
 ### 第一步：改成你自己的信息
 
-打开 `assets/data.js`，至少修改下面几处：
+打开 `assets/data.js`，目前只留了三个占位地址，部署前请确认或修改：
 
-| 字段 | 改成什么 |
-| --- | --- |
-| `name` / `siteTitle` / `tagline` / `description` | 你的名字与简介 |
-| `siteUrl` | `https://你的用户名.github.io` |
-| `github` | `https://github.com/你的用户名` |
-| `email` | 你的邮箱 |
-| `socials` / `projects` / `about` | 你的社交链接、项目和经历 |
-| `POSTS` | 示例文章，可删改替换 |
+| 字段 | 当前值 | 说明 |
+| --- | --- | --- |
+| `bilibili` 与 `socials` 中的 B 站链接 | `https://space.bilibili.com/你的UID` | **必改**，换成你的 B 站空间真实 UID |
+| `email` 与 `socials` 中的邮箱 | `hello@example.com` | **必改**，换成你的联系邮箱 |
+| `github` / `siteUrl` | `https://github.com/MCcaptain5412` / `https://mccaptain5412.github.io` | 如 GitHub 用户名不同请同步修正 |
 
-同步修改 `index.html` 里 `<title>` 和 `og:title` 的「星零的个人博客」，以及 `rss.xml` 里的标题与链接（可用 `node scripts/gen-rss.js` 重新生成）。
+作品清单在 `SITE.works`，代表作与纹理包已按你提供的信息填好；后续新增作品直接往数组里加一项即可。文章在 `POSTS`，可随时增改。
+
+改完 `siteUrl` 后运行 `node scripts/gen-rss.js` 重新生成 `rss.xml`。
 
 ### 第二步：创建 GitHub 仓库
 
