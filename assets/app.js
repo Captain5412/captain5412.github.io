@@ -5,14 +5,17 @@
   "use strict";
 
   const SITE = window.SITE || {};
-  const POSTS = Array.isArray(window.POSTS) ? window.POSTS.slice() : [];
+  // 文章与作品索引由 scripts/build-posts.js 从 posts/*.md、works/*.md 自动生成
+  const POSTS = Array.isArray(window.POST_INDEX) ? window.POST_INDEX.slice() : (window.POSTS || []).slice();
+  const WORKS = Array.isArray(window.WORK_INDEX) ? window.WORK_INDEX.slice() : [];
+  const bodyCache = new Map();
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
 
-  const state = { tag: "全部", query: "", sort: "new", currentPost: null };
+  const state = { tag: "全部", query: "", sort: "new", currentPost: null, postToken: 0 };
   let toastTimer = null;
 
   /* ---------------- 工具 ---------------- */
@@ -50,7 +53,8 @@
     const mark = SITE.name ? SITE.name.trim().charAt(0) : "星";
     $("#brandMark").textContent = mark;
     $("#footerMark").textContent = mark;
-    $("#visualAvatar").textContent = mark;
+    $("#aboutName").textContent = SITE.name || "星零大队长";
+    $("#aboutEnglish").textContent = SITE.englishName || "";
     $("#brandName").textContent = SITE.name || "星零大队长";
     $("#footerName").textContent = SITE.name || "星零大队长";
     $("#heroName").textContent = SITE.shortName || SITE.name || "星零大队长";
@@ -66,31 +70,31 @@
 
     const years = Math.max(1, new Date().getFullYear() - (Number(SITE.since) || new Date().getFullYear()) + 1);
     $("#statPosts").textContent = POSTS.length;
-    $("#statWorks").textContent = (SITE.works || []).length;
+    $("#statWorks").textContent = WORKS.length;
     $("#statProjects").textContent = (SITE.projects || []).length;
     $("#statYears").textContent = years;
 
-    // 作品与纹理包
-    const works = SITE.works || [];
-    const games = works.filter((w) => w.type !== "texture");
-    const textures = works.filter((w) => w.type === "texture");
-    $("#worksCountBadge").textContent = `共 ${works.length} 项`;
+    // 作品与纹理包（来自 works/*.md）
+    const games = WORKS.filter((w) => w.type !== "texture");
+    const textures = WORKS.filter((w) => w.type === "texture");
+    $("#worksCountBadge").textContent = `共 ${WORKS.length} 项`;
+    const workUrl = (w) => `#/work/${encodeURIComponent(w.slug)}`;
     $("#gameWorksGrid").innerHTML = games.map((w, i) => `
-      <div class="work-card reveal">
-        <span class="work-index">${String(i + 1).padStart(2, "0")}</span>
+      <a class="work-card reveal" href="${workUrl(w)}" aria-label="查看作品：${esc(w.title)}">
+        ${w.image ? `<img class="work-thumb" src="${esc(w.image)}" alt="">` : `<span class="work-index">${String(i + 1).padStart(2, "0")}</span>`}
         <div class="work-info">
-          <h4 class="work-name">${esc(w.name)}</h4>
+          <h4 class="work-name">${esc(w.title)}</h4>
           <span class="work-role">${esc(w.role)}</span>
         </div>
-      </div>`).join("");
+      </a>`).join("");
     $("#textureWorksGrid").innerHTML = textures.map((w) => `
-      <div class="texture-card reveal">
-        <span class="texture-icon" aria-hidden="true">▦</span>
+      <a class="texture-card reveal" href="${workUrl(w)}" aria-label="查看纹理包：${esc(w.title)}">
+        ${w.image ? `<img class="work-thumb" src="${esc(w.image)}" alt="">` : `<span class="texture-icon" aria-hidden="true">▦</span>`}
         <div>
-          <strong>${esc(w.name)}</strong>
+          <strong>${esc(w.title)}</strong>
           <small>${esc(w.role)}</small>
         </div>
-      </div>`).join("");
+      </a>`).join("");
 
     // 关于我
     $("#aboutIntro").innerHTML = (SITE.about?.intro || []).map((p) => `<p>${esc(p)}</p>`).join("");
@@ -156,12 +160,40 @@
       <button class="tag-chip ${state.tag === t ? "active" : ""}" type="button" data-tag="${esc(t)}">${esc(t)}</button>
     `).join("");
   }
+  async function loadBody(kind, item) {
+    const key = kind + ":" + item.file;
+    if (bodyCache.has(key)) return bodyCache.get(key);
+    if (typeof item.content === "string") {
+      bodyCache.set(key, item.content);
+      return item.content;
+    }
+    const packed = kind === "work" ? window.WORK_CONTENT : window.POST_CONTENT;
+    const ready = packed && packed[item.file];
+    if (typeof ready === "string") {
+      bodyCache.set(key, ready);
+      return ready;
+    }
+    const dir = kind === "work" ? "works" : "posts";
+    const res = await fetch(`${dir}/${encodeURIComponent(item.file)}`);
+    if (!res.ok) throw new Error(`内容加载失败（${res.status}）：${item.file}`);
+    const md = await res.text();
+    bodyCache.set(key, md);
+    return md;
+  }
+  // 首次输入搜索时按需加载文章正文，支持全文检索
+  let bodiesLoaded = false;
+  async function ensureAllBodies() {
+    if (bodiesLoaded) return;
+    bodiesLoaded = true;
+    await Promise.all(POSTS.map((p) => loadBody("post", p).catch(() => "")));
+  }
+
   function filteredPosts() {
     const q = state.query.trim().toLowerCase();
     return POSTS.filter((p) => {
       if (state.tag !== "全部" && !(p.tags || []).includes(state.tag)) return false;
       if (!q) return true;
-      return [p.title, p.excerpt, p.content, (p.tags || []).join(" ")]
+      return [p.title, p.excerpt, bodyCache.get("post:" + p.file) || p.content || "", (p.tags || []).join(" ")]
         .join(" ").toLowerCase().includes(q);
     }).sort((a, b) => state.sort === "old"
       ? a.date.localeCompare(b.date)
@@ -181,7 +213,7 @@
         <div class="post-card-body">
           <div class="post-card-meta">
             <time datetime="${esc(p.date)}">${formatDate(p.date)}</time>
-            <span class="sep">·</span><span>约 ${readingMinutes(p.content)} 分钟</span>
+            <span class="sep">·</span><span>约 ${p.minutes || readingMinutes(p.content || "")} 分钟</span>
           </div>
           <h3><a href="#/post/${encodeURIComponent(p.slug)}">${esc(p.title)}</a></h3>
           <p>${esc(p.excerpt)}</p>
@@ -203,7 +235,11 @@
       renderTags();
       renderPosts();
     });
-    $("#searchInput").addEventListener("input", (e) => { state.query = e.target.value; renderPosts(); });
+    $("#searchInput").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      renderPosts();
+      if (state.query.trim()) ensureAllBodies().then(renderPosts);
+    });
     $("#sortSelect").addEventListener("change", (e) => { state.sort = e.target.value; renderPosts(); });
     $("#resetFilters").addEventListener("click", () => {
       state.tag = "全部"; state.query = ""; state.sort = "new";
@@ -315,48 +351,86 @@
   }
 
   /* ---------------- 文章视图 ---------------- */
-  function showPost(slug) {
-    const idx = POSTS.findIndex((p) => p.slug === slug);
+  async function showDetail(kind, slug) {
+    const isWork = kind === "work";
+    const list = isWork ? WORKS : POSTS;
+    const idx = list.findIndex((p) => p.slug === slug);
     if (idx === -1) { location.hash = "#/"; return; }
-    const post = POSTS[idx];
-    state.currentPost = post;
+    const item = list[idx];
+    const token = ++state.postToken;
+    state.currentPost = item;
     $("#homeView").hidden = true;
     $("#postView").hidden = false;
     $("#readProgress").style.width = "0px";
 
-    document.title = `${post.title} · ${SITE.name || "个人博客"}`;
+    const backSection = isWork ? "works" : "posts";
+    const backLink = $("#backLink");
+    backLink.href = "#" + backSection;
+    backLink.dataset.scroll = backSection;
+    $("#backLinkText").textContent = isWork ? "返回作品列表" : "返回文章列表";
+    $("#copyLabel").textContent = isWork ? "复制作品链接" : "复制文章链接";
+
+    document.title = `${item.title} · ${SITE.name || "个人博客"}`;
     const meta = $('meta[name="description"]');
-    if (meta) meta.content = post.excerpt || SITE.description || "";
+    if (meta) meta.content = item.excerpt || item.role || SITE.description || "";
 
-    $("#postMeta").innerHTML = `<time datetime="${esc(post.date)}">${formatDate(post.date)}</time><span>·</span><span>约 ${readingMinutes(post.content)} 分钟阅读</span>`;
-    $("#postTitle").textContent = post.title;
-    $("#postExcerpt").textContent = post.excerpt || "";
-    $("#postTags").innerHTML = (post.tags || []).map((t) => `<span class="mini-tag">${esc(t)}</span>`).join("");
-    $("#postCover").className = `post-cover cover-${post.cover || "mint"}`;
-    $("#postContent").innerHTML = renderMarkdown(post.content);
+    $("#postMeta").innerHTML = isWork
+      ? `<span>${esc(item.role || "作品")}</span><span>·</span><span>星屹工作室</span>`
+      : `<time datetime="${esc(item.date)}">${formatDate(item.date)}</time><span>·</span><span>约 ${item.minutes || readingMinutes(item.content || "")} 分钟阅读</span>`;
+    $("#postTitle").textContent = item.title;
+    $("#postExcerpt").textContent = isWork ? "" : (item.excerpt || "");
+    $("#postTags").innerHTML = (item.tags || []).map((t) => `<span class="mini-tag">${esc(t)}</span>`).join("");
+    const cover = $("#postCover");
+    if (isWork && item.image) {
+      cover.className = "post-cover with-image";
+      cover.innerHTML = `<img class="post-cover-img" src="${esc(item.image)}" alt="${esc(item.title)}">`;
+    } else {
+      cover.className = `post-cover cover-${item.cover || "mint"}`;
+      cover.innerHTML = "";
+    }
+    $("#postContent").innerHTML = `<p>正在加载${isWork ? "作品详情" : "文章"}…</p>`;
+    $("#tocList").innerHTML = "";
 
+    // 上一篇 / 下一篇（文章按日期，作品按展示顺序）
+    const routePrefix = isWork ? "#/work/" : "#/post/";
+    let prev = null, next = null;
+    if (isWork) {
+      prev = idx > 0 ? list[idx - 1] : null;
+      next = idx < list.length - 1 ? list[idx + 1] : null;
+    } else {
+      const sorted = list.slice().sort((a, b) => b.date.localeCompare(a.date));
+      const pos = sorted.findIndex((p) => p.slug === item.slug);
+      next = pos > 0 ? sorted[pos - 1] : null;
+      prev = pos < sorted.length - 1 ? sorted[pos + 1] : null;
+    }
+    const pager = (target, label, cls) => target
+      ? `<a class="pager-item ${cls}" href="${routePrefix}${encodeURIComponent(target.slug)}"><small>${label}</small><strong>${esc(target.title)}</strong></a>`
+      : `<div class="pager-item ${cls} pager-empty" aria-hidden="true"></div>`;
+    $("#postPager").innerHTML = pager(prev, isWork ? "← 上一件" : "← 上一篇", "prev")
+      + pager(next, isWork ? "下一件 →" : "下一篇 →", "next");
+
+    window.scrollTo({ top: 0, behavior: "auto" });
+    setActiveNav("");
+
+    let md;
+    try {
+      md = await loadBody(kind, item);
+    } catch (err) {
+      md = "> 内容加载失败。如果你是用浏览器直接双击打开 HTML，请启动本地服务器预览：`python -m http.server 8000`，再访问 `http://localhost:8000`。";
+    }
+    if (token !== state.postToken) return;
+
+    $("#postContent").innerHTML = renderMarkdown(md);
     // 目录与标题 id
     const headings = $$("#postContent h2, #postContent h3");
     $("#tocList").innerHTML = headings.map((h, n) => {
       h.id = `sec-${n}`;
       return `<a href="#${h.id}" class="${h.tagName === "H3" ? "toc-sub" : ""}" data-toc="${h.id}">${esc(h.textContent)}</a>`;
     }).join("");
-
-    // 上一篇 / 下一篇（按日期排序）
-    const sorted = POSTS.slice().sort((a, b) => b.date.localeCompare(a.date));
-    const pos = sorted.findIndex((p) => p.slug === post.slug);
-    const newer = pos > 0 ? sorted[pos - 1] : null;
-    const older = pos < sorted.length - 1 ? sorted[pos + 1] : null;
-    const pager = (item, label, cls) => item
-      ? `<a class="pager-item ${cls}" href="#/post/${encodeURIComponent(item.slug)}"><small>${label}</small><strong>${esc(item.title)}</strong></a>`
-      : `<div class="pager-item ${cls} pager-empty" aria-hidden="true"></div>`;
-    $("#postPager").innerHTML = pager(older, "← 上一篇", "prev") + pager(newer, "下一篇 →", "next");
-
-    window.scrollTo({ top: 0, behavior: "auto" });
-    setActiveNav("");
     observeReveals();
   }
   function showHome() {
+    state.postToken++;
     state.currentPost = null;
     $("#postView").hidden = true;
     $("#homeView").hidden = false;
@@ -379,10 +453,11 @@
   function handleRoute() {
     const hash = location.hash || "#/";
     closeMenu();
-    if (hash.startsWith("#/post/")) {
-      let slug = hash.slice("#/post/".length);
+    if (hash.startsWith("#/post/") || hash.startsWith("#/work/")) {
+      const isWork = hash.startsWith("#/work/");
+      let slug = hash.slice((isWork ? "#/work/" : "#/post/").length);
       try { slug = decodeURIComponent(slug); } catch (_) {}
-      showPost(slug);
+      showDetail(isWork ? "work" : "post", slug);
     } else if (hash.startsWith("#/")) {
       showHome();
       window.scrollTo({ top: 0, behavior: "auto" });

@@ -1,39 +1,151 @@
 # 星零大队长 · 个人博客主页
 
-一个零依赖、纯静态的个人博客，专为 GitHub Pages 设计。不需要构建工具、不需要服务器、不需要每月付费，推送代码即自动更新。
+一个零依赖、纯静态的个人博客，专为 GitHub Pages 设计。不需要构建工具、不需要服务器、不需要每月付费。
 
-已写入的身份信息：星零大队长（MCcaptain5412 / Xingling），星屹工作室（CTN STUDIO）创始人兼室长，像素美术 / 建模 / 纹理包 / 哔哩哔哩游戏类自媒体创作者，以及代表作与纹理包清单。
+**发新文章、加新作品都不用改首页**：把 `.md` 文件放进 `posts/` 或 `works/`，推送到 GitHub 自动上架。
 
 ## 特性
 
-- 响应式布局，桌面与手机都好看
-- 浅色 / 深色主题切换（自动跟随系统并记住选择）
-- 文章搜索、标签筛选、时间排序
+- 📝 **Markdown 文章文件夹**：`posts/` 里放 `.md` 即自动上架，GitHub Actions 自动重建索引与 RSS
+- 🖼️ **Markdown 作品文件夹**：`works/` 里放 `.md` 即自动加入作品列表，点开有独立作品详情页（支持配图与 Markdown 正文）
+- 🎨 **PNG 头像与图标模板**：同名覆盖即可换图
+- 响应式布局、浅色 / 深色主题切换
+- 文章搜索（标题 / 摘要 / 标签 / 全文）、标签筛选、时间排序
 - 文章详情页：Markdown 渲染、代码一键复制、自动目录、阅读进度、上下篇导航
-- 支持 RSS 订阅、SEO / Open Graph 元信息、自定义域名
-- 全部内容集中在一个配置文件里，改完即生效
+- RSS 订阅、SEO / Open Graph 元信息、自定义域名支持
 
 ## 目录结构
 
 ```
 .
-├── index.html          # 页面结构
+├── index.html                  # 页面结构（平时不用改）
+├── posts/
+│   ├── *.md                    # ★ 文章都放这里，一篇一个文件
+│   └── index.json              # 自动生成的文章索引
+├── works/
+│   ├── *.md                    # ★ 作品与纹理包都放这里，一件一个文件
+│   └── index.json              # 自动生成的作品索引
 ├── assets/
-│   ├── data.js         # ★ 所有个人信息、作品、项目与文章都在这里
-│   ├── style.css       # 样式
-│   ├── app.js          # 交互逻辑
-│   └── favicon.svg     # 站点图标
-├── scripts/gen-rss.js  # 重新生成 RSS 的脚本
-├── rss.xml             # RSS 订阅源
-├── .nojekyll           # 让 GitHub Pages 直接托管文件
+│   ├── data.js                 # 个人信息、项目与链接（不含文章与作品）
+│   ├── posts-index.js          # 自动生成的文章索引（页面直接加载）
+│   ├── posts-content.js        # 自动生成的文章正文包
+│   ├── works-index.js          # 自动生成的作品索引（页面直接加载）
+│   ├── works-content.js        # 自动生成的作品详情正文包
+│   ├── avatar.png              # ★ 头像模板（512×512 PNG）
+│   ├── favicon.png             # ★ 网站图标模板（128×128 PNG）
+│   ├── style.css
+│   └── app.js
+├── scripts/build-posts.js      # 扫描 posts/*.md 与 works/*.md 生成索引与 RSS
+├── .github/workflows/build-posts.yml   # 推送后自动执行上面的脚本
+├── rss.xml                     # 自动生成的 RSS
+├── .nojekyll
 └── README.md
 ```
 
-## 部署到 GitHub Pages
+## ✍️ 写新文章（不用改首页）
 
-### 第一步：改成你自己的信息
+在 `posts/` 文件夹里新建一个 `.md` 文件（建议用英文文件名，如 `my-new-post.md`），内容如下：
 
-打开 `assets/data.js`，目前只留了三个占位地址，部署前请确认或修改：
+```markdown
+---
+title: "文章标题"
+date: "2026-12-26"
+excerpt: "一两句话的摘要，显示在文章列表里"
+tags: ["随笔", "像素美术"]
+cover: "mint"
+---
+
+正文从这里开始，支持标准 Markdown：
+
+## 小标题
+
+加粗、列表、引用、表格、代码块都可以。
+
+> 引用一句话。
+
+\`\`\`js
+console.log("Hello, blog!");
+\`\`\`
+```
+
+字段说明：
+
+| 字段 | 必填 | 说明 |
+| --- | --- | --- |
+| `title` | 是 | 文章标题，缺省时用文件名 |
+| `date` | 是 | `YYYY-MM-DD`，决定排序，缺省时用文件修改时间 |
+| `excerpt` | 否 | 摘要，缺省时自动截取正文开头 |
+| `tags` | 否 | 标签数组，如 `["随笔", "建模"]` |
+| `cover` | 否 | 封面配色：`mint` / `amber` / `indigo` / `rose` / `slate` / `sky` |
+| `slug` | 否 | 文章链接标识，缺省时等于文件名（不含 `.md`） |
+
+文章链接格式为 `#/post/文件名`。
+
+**提交推送后会发生什么**：GitHub Actions 自动运行 `scripts/build-posts.js`，扫描 `posts/*.md` 与 `works/*.md`，更新索引、正文包与 `rss.xml` 并提交，网站几十秒后自动出现新内容。你完全不需要手动改 `index.html` 或 `assets/data.js`。
+
+> 首次部署后，需在仓库 **Settings → Actions → General → Workflow permissions** 勾选 **Read and write permissions**，Actions 才有权限自动提交生成的文件。
+
+## 🎨 添加新作品（不用改首页）
+
+在 `works/` 文件夹里新建一个 `.md` 文件（建议英文名或中文名均可，如 `新作品.md`），内容如下：
+
+```markdown
+---
+title: "作品名称"
+role: "像素美术 · 建模"
+type: "game"
+order: 11
+slug: "my-new-work"
+cover: "mint"
+tags: ["像素美术", "建模"]
+image: ""
+---
+
+在这里写作品详情，支持标准 Markdown。
+
+## 参与内容
+
+- 工作内容：像素美术 · 建模
+- 所属：星屹工作室（CTN STUDIO）
+
+## 创作记录
+
+> 补充创作背景、设计思路、制作过程或代表截图。
+
+![作品截图](assets/works/你的图片.png)
+```
+
+字段说明：
+
+| 字段 | 必填 | 说明 |
+| --- | --- | --- |
+| `title` | 是 | 作品名称，缺省时用文件名 |
+| `role` | 否 | 工作内容，如「像素美术 · 建模」「纹理包绘制」，显示在作品卡片与详情页 |
+| `type` | 否 | `game`（参与作品）或 `texture`（纹理包），决定显示在哪个分组，默认 `game` |
+| `order` | 否 | 排序数字，越小越靠前，缺省排最后 |
+| `slug` | 否 | 详情页链接标识，缺省时等于文件名（不含 `.md`） |
+| `cover` | 否 | 无配图时的封面配色：`mint` / `amber` / `indigo` / `rose` / `slate` / `sky` |
+| `tags` | 否 | 标签数组 |
+| `image` | 否 | 封面图片路径，如 `assets/works/新作品.png`，填了就显示缩略图与详情大图 |
+
+配图可直接放进 `assets/works/` 文件夹，在正文用 `![说明](assets/works/图片名.png)` 插入，或在 `image` 字段填路径作为封面。作品详情页链接格式为 `#/work/slug`，并自动带「上一件 / 下一件」导航与目录。
+
+## 🖼️ 更换头像与网站图标
+
+两个模板都是 PNG，**直接用同名文件覆盖即可**，无需改代码：
+
+| 文件 | 当前尺寸 | 用途与建议 |
+| --- | --- | --- |
+| `assets/avatar.png` | 512 × 512 PNG | 首页装饰卡片与「关于我」头像；建议正方形，圆形裁切显示，透明背景 |
+| `assets/favicon.png` | 128 × 128 PNG | 浏览器标签页图标、手机添加到主屏幕图标；建议正方形，可用 512×512 |
+
+当前放的是与站点配色一致的星芒默认图，可随时替换成你的照片或像素头像。
+
+## 🚀 部署到 GitHub Pages
+
+### 第一步：确认占位信息
+
+打开 `assets/data.js`，部署前请确认或修改：
 
 | 字段 | 当前值 | 说明 |
 | --- | --- | --- |
@@ -41,23 +153,21 @@
 | `email` 与 `socials` 中的邮箱 | `hello@example.com` | **必改**，换成你的联系邮箱 |
 | `github` / `siteUrl` | `https://github.com/MCcaptain5412` / `https://mccaptain5412.github.io` | 如 GitHub 用户名不同请同步修正 |
 
-作品清单在 `SITE.works`，代表作与纹理包已按你提供的信息填好；后续新增作品直接往数组里加一项即可。文章在 `POSTS`，可随时增改。
+作品清单已独立到 `works/` 文件夹（10 件代表作与纹理包已填好）；新增作品只需往该文件夹放一个 `.md` 文件。
 
-改完 `siteUrl` 后运行 `node scripts/gen-rss.js` 重新生成 `rss.xml`。
-
-### 第二步：创建 GitHub 仓库
+### 第二步：创建仓库
 
 1. 登录 GitHub，点击右上角 **+ → New repository**
-2. 仓库名填 `你的用户名.github.io`（这样网址就是 `https://你的用户名.github.io`）
-3. 选择 **Public**，不要勾选 README / LICENSE / .gitignore，点击 Create
+2. 仓库名填 `你的用户名.github.io`（网址即 `https://你的用户名.github.io`）
+3. 选择 **Public**，不勾选 README / LICENSE / .gitignore，点击 Create
 
-> 如果想用别的仓库名也可以，网址会变成 `https://你的用户名.github.io/仓库名`，并把 `assets/data.js` 的 `siteUrl` 加上仓库名后缀。
+> 用别的仓库名也可以，网址会变成 `https://你的用户名.github.io/仓库名`，需把 `assets/data.js` 的 `siteUrl` 加上仓库名后缀。
 
 ### 第三步：上传代码
 
 **方式 A：网页上传（最简单）**
 
-在新建的空仓库页面点击 **uploading an existing file**，把本目录里的全部文件（包括 `.nojekyll`）拖进去，滚动到底部点 **Commit changes**。
+在空仓库页面点击 **uploading an existing file**，把本目录全部文件（含 `.nojekyll` 与 `.github` 文件夹）拖进去，点 **Commit changes**。
 
 **方式 B：Git 命令行**
 
@@ -74,54 +184,24 @@ git push -u origin main
 
 进入仓库 **Settings → Pages**：
 
-- **Build and deployment → Source** 选 `Deploy from a branch`
+- **Source** 选 `Deploy from a branch`
 - **Branch** 选 `main`，目录选 `/ (root)`，点 Save
 
 等几十秒后访问 `https://你的用户名.github.io` 即可。
 
 ### 绑定自定义域名（可选）
 
-1. 在域名服务商添加一条 `CNAME` 记录指向 `你的用户名.github.io`
+1. 在域名服务商添加 `CNAME` 记录指向 `你的用户名.github.io`
 2. 在仓库根目录新建 `CNAME` 文件，内容为你的域名（如 `blog.example.com`）
 3. 在 GitHub **Settings → Pages → Custom domain** 填入域名并保存，勾选 Enforce HTTPS
 
-## 写新文章
-
-在 `assets/data.js` 的 `POSTS` 数组最前面加一项：
-
-```js
-{
-  slug: "my-new-post",          // 唯一英文标识，用作链接
-  title: "文章标题",
-  date: "2026-12-26",           // YYYY-MM-DD
-  excerpt: "一两句话的摘要",
-  tags: ["随笔", "生活"],
-  cover: "mint",                // mint | amber | indigo | rose | slate | sky
-  content: `## 小标题
-
-正文支持 Markdown：加粗、列表、引用、表格、代码块都行。
-
-\`\`\`js
-console.log("Hello, blog!");
-\`\`\`
-`
-}
-```
-
-提交推送后，GitHub Pages 会自动更新。文章链接格式为 `#/post/my-new-post`。
-
-## 本地预览
+## 本地预览与手动重建索引
 
 ```bash
+# 本地预览（必须起服务器，直接双击 HTML 无法 fetch 文章正文）
 python -m http.server 8000
+# 打开 http://localhost:8000
+
+# 新增/修改 md 后手动重建索引与 RSS（不部署到 GitHub 时需要）
+node scripts/build-posts.js
 ```
-
-然后打开 `http://localhost:8000`。
-
-## 更新 RSS
-
-```bash
-node scripts/gen-rss.js
-```
-
-（如果没有 Node，也可以直接按现有格式手动编辑 `rss.xml`。）

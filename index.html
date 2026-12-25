@@ -10,7 +10,8 @@
   <meta property="og:title" content="星零大队长 · 星屹工作室 CTN STUDIO">
   <meta property="og:description" content="像素美术 · 建模 · 游戏创作 · 游戏自媒体">
   <meta name="twitter:card" content="summary">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
   <link rel="alternate" type="application/rss+xml" title="星零大队长 RSS" href="rss.xml">
   <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -100,7 +101,7 @@
                 <span class="visual-file">about.md</span>
               </div>
               <div class="visual-body">
-                <div class="visual-avatar" id="visualAvatar">星</div>
+                <div class="visual-avatar"><img class="avatar-img" src="assets/avatar.png" alt="星零大队长的头像" width="64" height="64"></div>
                 <div class="visual-lines">
                   <span class="line w-70 strong"></span>
                   <span class="line w-95"></span>
@@ -211,6 +212,13 @@
           <div class="about-left reveal">
             <span class="eyebrow">ABOUT</span>
             <h2>关于我</h2>
+            <div class="about-person">
+              <img class="about-avatar" src="assets/avatar.png" alt="星零大队长的头像" width="72" height="72">
+              <div>
+                <strong id="aboutName">星零大队长</strong>
+                <small id="aboutEnglish">MCcaptain5412 / Xingling</small>
+              </div>
+            </div>
             <div id="aboutIntro" class="about-intro"></div>
             <div class="skills-block">
               <h3>常用技术 &amp; 兴趣</h3>
@@ -242,7 +250,7 @@
     <article class="post-view" id="postView" hidden>
       <div class="wrap post-layout">
         <div class="post-main">
-          <a class="back-link" href="#posts" data-scroll="posts"><svg class="icon"><use href="#i-back"/></svg> 返回文章列表</a>
+          <a class="back-link" id="backLink" href="#posts" data-scroll="posts"><svg class="icon"><use href="#i-back"/></svg> <span id="backLinkText">返回文章列表</span></a>
           <header class="post-header">
             <div class="post-meta" id="postMeta"></div>
             <h1 id="postTitle"></h1>
@@ -255,7 +263,7 @@
             <div class="post-share">
               <span>觉得有用？</span>
               <button class="btn btn-ghost btn-sm" type="button" id="copyLinkBtn">
-                <svg class="icon"><use href="#i-copy"/></svg> 复制文章链接
+                <svg class="icon"><use href="#i-copy"/></svg> <span id="copyLabel">复制文章链接</span>
               </button>
             </div>
             <nav class="post-pager" id="postPager" aria-label="上下篇文章"></nav>
@@ -287,6 +295,10 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="assets/data.js"></script>
+  <script src="assets/posts-index.js"></script>
+  <script src="assets/posts-content.js"></script>
+  <script src="assets/works-index.js"></script>
+  <script src="assets/works-content.js"></script>
   <script src="assets/app.js"></script>
 </body>
 </html>
