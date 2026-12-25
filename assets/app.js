@@ -1,0 +1,480 @@
+/* ============================================================
+ * 博客交互逻辑 —— 原生 JavaScript，无外部依赖
+ * ============================================================ */
+(function () {
+  "use strict";
+
+  const SITE = window.SITE || {};
+  const POSTS = Array.isArray(window.POSTS) ? window.POSTS.slice() : [];
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+
+  const state = { tag: "全部", query: "", sort: "new", currentPost: null };
+  let toastTimer = null;
+
+  /* ---------------- 工具 ---------------- */
+  function icon(name, cls = "") {
+    return `<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  }
+  function formatDate(str) {
+    const d = new Date(str + "T00:00:00");
+    if (isNaN(d)) return str;
+    return `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`;
+  }
+  function readingMinutes(md) {
+    const plain = String(md || "").replace(/```[\s\S]*?```/g, "").replace(/[#*`>\[\]\-|]/g, "");
+    return Math.max(1, Math.round(plain.length / 320));
+  }
+  function showToast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  /* ---------------- 站点基础信息 ---------------- */
+  function initSite() {
+    document.title = `${SITE.siteTitle || "个人博客"} · ${SITE.tagline || ""}`;
+    document.documentElement.lang = SITE.lang || "zh-CN";
+    const meta = $('meta[name="description"]');
+    if (meta && SITE.description) meta.content = SITE.description;
+
+    const mark = SITE.name ? SITE.name.trim().charAt(0) : "星";
+    $("#brandMark").textContent = mark;
+    $("#footerMark").textContent = mark;
+    $("#visualAvatar").textContent = mark;
+    $("#brandName").textContent = SITE.name || "星零";
+    $("#footerName").textContent = SITE.name || "星零";
+    $("#heroName").textContent = SITE.name || "星零";
+    $("#heroStatus").textContent = SITE.status || "开放交流与协作";
+    $("#heroTagline").textContent = SITE.tagline || "";
+    $("#footerYear").textContent = new Date().getFullYear();
+
+    if (SITE.github) $("#headerGithub").href = SITE.github;
+
+    const years = Math.max(1, new Date().getFullYear() - (Number(SITE.since) || new Date().getFullYear()) + 1);
+    $("#statPosts").textContent = POSTS.length;
+    $("#statTags").textContent = new Set(POSTS.flatMap((p) => p.tags || [])).size;
+    $("#statProjects").textContent = (SITE.projects || []).length;
+    $("#statYears").textContent = years;
+
+    // 关于我
+    $("#aboutIntro").innerHTML = (SITE.about?.intro || []).map((p) => `<p>${esc(p)}</p>`).join("");
+    $("#skillList").innerHTML = (SITE.about?.skills || []).map((s) => `<span>${esc(s)}</span>`).join("");
+    $("#timeline").innerHTML = (SITE.about?.timeline || []).map((t) => `
+      <div class="timeline-item">
+        <span class="timeline-year">${esc(t.year)}</span>
+        <h3>${esc(t.title)}</h3>
+        <p>${esc(t.desc)}</p>
+      </div>`).join("");
+
+    // 项目
+    $("#projectGrid").innerHTML = (SITE.projects || []).map((p) => {
+      const accent = ["mint", "amber", "indigo"].includes(p.accent) ? p.accent : "mint";
+      return `<div class="project-card reveal">
+        <div class="project-icon ${accent}">${esc((p.name || "P").charAt(0))}</div>
+        <h3>${esc(p.name)}</h3>
+        <p>${esc(p.desc)}</p>
+        <div class="project-foot">
+          <div class="project-tags">${(p.tags || []).map((t) => `<span>${esc(t)}</span>`).join("")}</div>
+          ${p.url ? `<a class="project-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">查看 ${icon("arrow")}</a>` : ""}
+        </div>
+      </div>`;
+    }).join("");
+
+    // 联系与友情链接
+    const socials = SITE.socials || [];
+    $("#contactActions").innerHTML = `
+      ${SITE.email ? `<a class="btn btn-primary" href="mailto:${esc(SITE.email)}">${icon("mail")} 给我写信</a>` : ""}
+      ${SITE.github ? `<a class="btn btn-ghost" href="${esc(SITE.github)}" target="_blank" rel="noopener noreferrer">${icon("github")} GitHub</a>` : ""}
+      ${socials.some((s) => s.icon === "rss") ? `<a class="btn btn-ghost" href="rss.xml">${icon("rss")} RSS 订阅</a>` : ""}
+    `;
+    $("#friendLinks").innerHTML = (SITE.friendLinks || []).map((l) => `
+      <a class="friend-link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">
+        <strong>${esc(l.name)}</strong><small>${esc(l.desc || "")}</small>
+      </a>`).join("");
+
+    $("#footerSocials").innerHTML = socials.map((s) => `
+      <a class="footer-social" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.label)}" aria-label="${esc(s.label)}">${icon(s.icon || "arrow")}</a>
+    `).join("");
+  }
+
+  /* ---------------- 主题 ---------------- */
+  function initTheme() {
+    let saved = null;
+    try { saved = localStorage.getItem("blog-theme"); } catch (_) {}
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = saved || (prefersDark ? "dark" : "light");
+    $("#themeBtn").addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("blog-theme", next); } catch (_) {}
+      showToast(next === "dark" ? "已切换到深色模式" : "已切换到浅色模式");
+    });
+  }
+
+  /* ---------------- 文章列表 ---------------- */
+  function renderTags() {
+    const tags = ["全部", ...new Set(POSTS.flatMap((p) => p.tags || []))];
+    $("#tagFilter").innerHTML = tags.map((t) => `
+      <button class="tag-chip ${state.tag === t ? "active" : ""}" type="button" data-tag="${esc(t)}">${esc(t)}</button>
+    `).join("");
+  }
+  function filteredPosts() {
+    const q = state.query.trim().toLowerCase();
+    return POSTS.filter((p) => {
+      if (state.tag !== "全部" && !(p.tags || []).includes(state.tag)) return false;
+      if (!q) return true;
+      return [p.title, p.excerpt, p.content, (p.tags || []).join(" ")]
+        .join(" ").toLowerCase().includes(q);
+    }).sort((a, b) => state.sort === "old"
+      ? a.date.localeCompare(b.date)
+      : b.date.localeCompare(a.date));
+  }
+  function renderPosts() {
+    const list = filteredPosts();
+    $("#postCountBadge").textContent = `共 ${list.length} 篇`;
+    $("#emptyState").hidden = list.length > 0;
+    $("#postGrid").innerHTML = list.map((p, i) => {
+      const cover = ["mint", "amber", "indigo", "rose", "slate", "sky"].includes(p.cover)
+        ? p.cover : ["mint", "amber", "indigo", "rose", "slate", "sky"][i % 6];
+      return `<article class="post-card reveal">
+        <a href="#/post/${encodeURIComponent(p.slug)}" aria-label="阅读：${esc(p.title)}">
+          <div class="post-cover-art cover-${cover}"><span class="cover-num">${String(i + 1).padStart(2, "0")}</span></div>
+        </a>
+        <div class="post-card-body">
+          <div class="post-card-meta">
+            <time datetime="${esc(p.date)}">${formatDate(p.date)}</time>
+            <span class="sep">·</span><span>约 ${readingMinutes(p.content)} 分钟</span>
+          </div>
+          <h3><a href="#/post/${encodeURIComponent(p.slug)}">${esc(p.title)}</a></h3>
+          <p>${esc(p.excerpt)}</p>
+          <div class="post-card-tags">${(p.tags || []).map((t) => `<span class="mini-tag">${esc(t)}</span>`).join("")}</div>
+          <a class="read-more" href="#/post/${encodeURIComponent(p.slug)}">阅读全文 ${icon("arrow")}</a>
+        </div>
+      </article>`;
+    }).join("");
+    observeReveals();
+  }
+
+  function initFilters() {
+    renderTags();
+    renderPosts();
+    $("#tagFilter").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-tag]");
+      if (!btn) return;
+      state.tag = btn.dataset.tag;
+      renderTags();
+      renderPosts();
+    });
+    $("#searchInput").addEventListener("input", (e) => { state.query = e.target.value; renderPosts(); });
+    $("#sortSelect").addEventListener("change", (e) => { state.sort = e.target.value; renderPosts(); });
+    $("#resetFilters").addEventListener("click", () => {
+      state.tag = "全部"; state.query = ""; state.sort = "new";
+      $("#searchInput").value = ""; $("#sortSelect").value = "new";
+      renderTags(); renderPosts();
+    });
+  }
+
+  /* ---------------- 轻量 Markdown 渲染 ---------------- */
+  function renderMarkdown(md) {
+    const blocks = [];
+    const codeTokens = [];
+    const inlineTokens = [];
+    const token = (arr, html) => {
+      arr.push(html);
+      return `\u0001${arr.length - 1}\u0001`;
+    };
+
+    // 1. 抽取围栏代码块
+    let text = String(md || "").replace(/```([a-zA-Z0-9_+-]*)\s*\n?([\s\S]*?)```/g, (_, lang, code) => {
+      return token(codeTokens, `<div class="code-block">
+        <div class="code-head"><span>${esc(lang || "text")}</span>
+          <button class="copy-code" type="button" title="复制代码">${icon("copy")} 复制</button>
+        </div><pre><code>${esc(code.replace(/\n$/, ""))}</code></pre>
+      </div>`);
+    });
+
+    function inline(s) {
+      s = esc(s);
+      // 行内代码
+      s = s.replace(/`([^`]+)`/g, (_, c) => token(inlineTokens, `<code>${c}</code>`));
+      // 图片与链接（限制安全协议）
+      s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, url) =>
+        /^(https?:|\/|\.\/|data:image\/)/i.test(url) ? `<img src="${url}" alt="${alt}" loading="lazy">` : alt);
+      s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) =>
+        /^(https?:|mailto:|\/|#|\.\/)/i.test(url)
+          ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>` : label);
+      s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      s = s.replace(/~~([^~]+)~~/g, "<del>$1</del>");
+      s = s.replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
+      return s.replace(/\u0001(\d+)\u0001/g, (_, i) => inlineTokens[Number(i)]);
+    }
+
+    const lines = text.replace(/\r\n/g, "\n").split("\n");
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim()) { i++; continue; }
+
+      // 占位块（代码块）
+      if (/^\u0001\d+\u0001$/.test(line.trim())) {
+        blocks.push(line.trim().replace(/\u0001(\d+)\u0001/g, (_, n) => codeTokens[Number(n)]));
+        i++; continue;
+      }
+      // 标题
+      const h = line.match(/^(#{1,4})\s+(.+)$/);
+      if (h) {
+        const level = h[1].length;
+        blocks.push(`<h${level}>${inline(h[2].trim())}</h${level}>`);
+        i++; continue;
+      }
+      // 分隔线
+      if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
+        blocks.push("<hr>"); i++; continue;
+      }
+      // 表格
+      if (line.includes("|") && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])) {
+        const cells = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+        const head = cells(line);
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].includes("|") && lines[i].trim()) {
+          rows.push(cells(lines[i])); i++;
+        }
+        blocks.push(`<div class="table-wrap"><table><thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join("")}</tr></thead>
+          <tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+        continue;
+      }
+      // 引用
+      if (/^\s*>/.test(line)) {
+        const quote = [];
+        while (i < lines.length && /^\s*>/.test(lines[i])) {
+          quote.push(lines[i].replace(/^\s*>\s?/, "")); i++;
+        }
+        blocks.push(`<blockquote>${quote.filter(Boolean).map((p) => `<p>${inline(p)}</p>`).join("")}</blockquote>`);
+        continue;
+      }
+      // 列表
+      const ul = /^\s*[-*+]\s+/.test(line);
+      const ol = /^\s*\d+\.\s+/.test(line);
+      if (ul || ol) {
+        const items = [];
+        const re = ul ? /^\s*[-*+]\s+/ : /^\s*\d+\.\s+/;
+        while (i < lines.length && re.test(lines[i])) {
+          items.push(`<li>${inline(lines[i].replace(re, ""))}</li>`); i++;
+        }
+        blocks.push(`<${ul ? "ul" : "ol"}>${items.join("")}</${ul ? "ul" : "ol"}>`);
+        continue;
+      }
+      // 段落
+      const para = [];
+      while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s|\s*>|\s*[-*+]\s|\s*\d+\.\s|\s*(-{3,}|\*{3,}|_{3,})\s*$|\u0001\d+\u0001)/.test(lines[i])) {
+        para.push(lines[i].trim()); i++;
+      }
+      if (para.length) blocks.push(`<p>${inline(para.join(" "))}</p>`);
+      else i++;
+    }
+    return blocks.join("\n");
+  }
+
+  /* ---------------- 文章视图 ---------------- */
+  function showPost(slug) {
+    const idx = POSTS.findIndex((p) => p.slug === slug);
+    if (idx === -1) { location.hash = "#/"; return; }
+    const post = POSTS[idx];
+    state.currentPost = post;
+    $("#homeView").hidden = true;
+    $("#postView").hidden = false;
+    $("#readProgress").style.width = "0px";
+
+    document.title = `${post.title} · ${SITE.siteTitle || "个人博客"}`;
+    const meta = $('meta[name="description"]');
+    if (meta) meta.content = post.excerpt || SITE.description || "";
+
+    $("#postMeta").innerHTML = `<time datetime="${esc(post.date)}">${formatDate(post.date)}</time><span>·</span><span>约 ${readingMinutes(post.content)} 分钟阅读</span>`;
+    $("#postTitle").textContent = post.title;
+    $("#postExcerpt").textContent = post.excerpt || "";
+    $("#postTags").innerHTML = (post.tags || []).map((t) => `<span class="mini-tag">${esc(t)}</span>`).join("");
+    $("#postCover").className = `post-cover cover-${post.cover || "mint"}`;
+    $("#postContent").innerHTML = renderMarkdown(post.content);
+
+    // 目录与标题 id
+    const headings = $$("#postContent h2, #postContent h3");
+    $("#tocList").innerHTML = headings.map((h, n) => {
+      h.id = `sec-${n}`;
+      return `<a href="#${h.id}" class="${h.tagName === "H3" ? "toc-sub" : ""}" data-toc="${h.id}">${esc(h.textContent)}</a>`;
+    }).join("");
+
+    // 上一篇 / 下一篇（按日期排序）
+    const sorted = POSTS.slice().sort((a, b) => b.date.localeCompare(a.date));
+    const pos = sorted.findIndex((p) => p.slug === post.slug);
+    const newer = pos > 0 ? sorted[pos - 1] : null;
+    const older = pos < sorted.length - 1 ? sorted[pos + 1] : null;
+    const pager = (item, label, cls) => item
+      ? `<a class="pager-item ${cls}" href="#/post/${encodeURIComponent(item.slug)}"><small>${label}</small><strong>${esc(item.title)}</strong></a>`
+      : `<div class="pager-item ${cls} pager-empty" aria-hidden="true"></div>`;
+    $("#postPager").innerHTML = pager(older, "← 上一篇", "prev") + pager(newer, "下一篇 →", "next");
+
+    window.scrollTo({ top: 0, behavior: "auto" });
+    setActiveNav("");
+    observeReveals();
+  }
+  function showHome() {
+    state.currentPost = null;
+    $("#postView").hidden = true;
+    $("#homeView").hidden = false;
+    $("#readProgress").style.width = "0px";
+    document.title = `${SITE.siteTitle || "个人博客"} · ${SITE.tagline || ""}`;
+    setActiveNav("home");
+  }
+  function setActiveNav(key) {
+    $$("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === key));
+  }
+
+  /* ---------------- 路由与滚动 ---------------- */
+  function scrollToSection(id) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      setActiveNav(id === "posts" ? "home" : id);
+    }
+  }
+  function handleRoute() {
+    const hash = location.hash || "#/";
+    closeMenu();
+    if (hash.startsWith("#/post/")) {
+      let slug = hash.slice("#/post/".length);
+      try { slug = decodeURIComponent(slug); } catch (_) {}
+      showPost(slug);
+    } else if (hash.startsWith("#/")) {
+      showHome();
+      window.scrollTo({ top: 0, behavior: "auto" });
+    } else {
+      showHome();
+      const id = hash.slice(1);
+      requestAnimationFrame(() => scrollToSection(id));
+    }
+  }
+
+  /* ---------------- 菜单与滚动效果 ---------------- */
+  function closeMenu() {
+    $("#mainNav").classList.remove("open");
+    $("#siteHeader").classList.remove("menu-open");
+    $("#menuBtn").setAttribute("aria-expanded", "false");
+  }
+  function initUI() {
+    $("#menuBtn").addEventListener("click", () => {
+      const open = $("#mainNav").classList.toggle("open");
+      $("#siteHeader").classList.toggle("menu-open", open);
+      $("#menuBtn").setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", (e) => {
+      const scrollLink = e.target.closest("[data-scroll]");
+      if (scrollLink) {
+        e.preventDefault();
+        const id = scrollLink.dataset.scroll;
+        if (state.currentPost) { showHome(); location.hash = `#${id}`; }
+        else history.replaceState(null, "", `#${id}`);
+        scrollToSection(id);
+        closeMenu();
+        return;
+      }
+      if (e.target.closest("[data-home]") || e.target.closest(".brand")) {
+        e.preventDefault();
+        location.hash = "#/";
+        closeMenu();
+        return;
+      }
+      if (e.target.closest("#mainNav a") || e.target.closest("#tocList a")) closeMenu();
+
+      const copyCodeBtn = e.target.closest(".copy-code");
+      if (copyCodeBtn) {
+        const code = copyCodeBtn.closest(".code-block").querySelector("pre code").textContent;
+        copyText(code, "代码已复制");
+      }
+      const tocLink = e.target.closest("[data-toc]");
+      if (tocLink) {
+        e.preventDefault();
+        const target = document.getElementById(tocLink.dataset.toc);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+
+    $("#copyLinkBtn").addEventListener("click", () => copyText(location.href, "文章链接已复制"));
+    $("#backToTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+    let ticking = false;
+    window.addEventListener("scroll", () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+        $("#siteHeader").classList.toggle("scrolled", y > 10);
+        $("#backToTop").classList.toggle("show", y > 420);
+        if (state.currentPost) {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          $("#readProgress").style.width = (max > 0 ? Math.min(100, (y / max) * 100) : 0) + "%";
+          updateTocActive();
+        }
+        ticking = false;
+      });
+    }, { passive: true });
+  }
+  function updateTocActive() {
+    const links = $$("#tocList a");
+    if (!links.length) return;
+    let active = links[0];
+    for (const link of links) {
+      const el = document.getElementById(link.dataset.toc);
+      if (el && el.getBoundingClientRect().top <= 140) active = link;
+    }
+    links.forEach((a) => a.classList.toggle("active", a === active));
+  }
+  async function copyText(text, msg) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (__) {}
+      ta.remove();
+    }
+    showToast(msg);
+  }
+
+  /* ---------------- 入场动效 ---------------- */
+  let revealObserver = null;
+  function observeReveals() {
+    const els = $$(".reveal:not(.visible)");
+    if (!("IntersectionObserver" in window)) {
+      els.forEach((el) => el.classList.add("visible"));
+      return;
+    }
+    if (!revealObserver) {
+      revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px -20px 0px" });
+    }
+    els.forEach((el) => revealObserver.observe(el));
+  }
+
+  /* ---------------- 启动 ---------------- */
+  initSite();
+  initTheme();
+  initFilters();
+  initUI();
+  window.addEventListener("hashchange", handleRoute);
+  handleRoute();
+  observeReveals();
+})();

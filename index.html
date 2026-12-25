@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>星零的个人博客 · 记录技术、设计与生活里值得沉淀的东西</title>
+  <meta name="description" content="星零的个人博客，分享前端开发、效率工具、设计思考与长期主义实践。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="星零的个人博客">
+  <meta property="og:description" content="记录技术、设计与生活里值得沉淀的东西">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="星零的个人博客 RSS" href="rss.xml">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="read-progress" id="readProgress" aria-hidden="true"></div>
+
+  <!-- SVG 图标库 -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-defs" aria-hidden="true">
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-rss" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  </svg>
+
+  <header class="site-header" id="siteHeader">
+    <div class="wrap header-inner">
+      <a class="brand" href="#/" aria-label="返回首页">
+        <span class="brand-mark" id="brandMark">星</span>
+        <span class="brand-text">
+          <strong id="brandName">星零</strong>
+          <small>的个人博客</small>
+        </span>
+      </a>
+
+      <nav class="nav" id="mainNav" aria-label="主导航">
+        <a href="#/" data-nav="home">首页</a>
+        <a href="#posts" data-scroll="posts">文章</a>
+        <a href="#projects" data-scroll="projects">项目</a>
+        <a href="#about" data-scroll="about">关于</a>
+        <a href="#contact" data-scroll="contact">联系</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅主题" title="切换主题">
+          <svg class="icon icon-sun"><use href="#i-sun"/></svg>
+          <svg class="icon icon-moon"><use href="#i-moon"/></svg>
+        </button>
+        <a class="icon-btn github-link" id="headerGithub" href="https://github.com/your-username" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <svg class="icon"><use href="#i-github"/></svg>
+        </a>
+        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="打开菜单" aria-expanded="false">
+          <svg class="icon icon-menu"><use href="#i-menu"/></svg>
+          <svg class="icon icon-close"><use href="#i-close"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ 首页视图 ============ -->
+    <div id="homeView">
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div class="hero-copy reveal">
+            <div class="status-pill"><span class="dot"></span><span id="heroStatus">开放交流与协作</span></div>
+            <h1>你好，我是<span class="accent-text" id="heroName">星零</span><span class="wave"> 👋</span></h1>
+            <p class="hero-lead" id="heroTagline">记录技术、设计与生活里值得沉淀的东西</p>
+            <p class="hero-sub" id="heroIntro">一名喜欢把复杂问题拆解清楚的人。日常写代码、做设计、折腾工具链，偶尔写点关于读书与生活的随笔。</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#posts" data-scroll="posts">阅读文章 <svg class="icon"><use href="#i-arrow"/></svg></a>
+              <a class="btn btn-ghost" href="#about" data-scroll="about">了解更多</a>
+            </div>
+          </div>
+
+          <div class="hero-visual reveal" aria-hidden="true">
+            <div class="visual-card">
+              <div class="visual-top">
+                <span class="visual-dots"><i></i><i></i><i></i></span>
+                <span class="visual-file">about.md</span>
+              </div>
+              <div class="visual-body">
+                <div class="visual-avatar" id="visualAvatar">星</div>
+                <div class="visual-lines">
+                  <span class="line w-70 strong"></span>
+                  <span class="line w-95"></span>
+                  <span class="line w-80"></span>
+                  <span class="line w-55"></span>
+                </div>
+                <div class="visual-tags">
+                  <span>code</span><span>design</span><span>life</span>
+                </div>
+                <div class="visual-code">
+                  <div><em>const</em> me = {</div>
+                  <div>&nbsp;&nbsp;curious: <b>true</b>,</div>
+                  <div>&nbsp;&nbsp;building: <b>"things that last"</b></div>
+                  <div>};</div>
+                </div>
+              </div>
+              <div class="visual-glow"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <div class="stats-bar reveal">
+          <div class="stat"><strong id="statPosts">0</strong><span>篇文章</span></div>
+          <div class="stat"><strong id="statTags">0</strong><span>个标签</span></div>
+          <div class="stat"><strong id="statProjects">0</strong><span>个项目</span></div>
+          <div class="stat"><strong id="statYears">0</strong><span>年持续记录</span></div>
+        </div>
+      </div>
+
+      <!-- 文章列表 -->
+      <section class="section" id="posts">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <div>
+              <span class="eyebrow">WRITING</span>
+              <h2>最新文章</h2>
+              <p>关于技术、方法与日常的一些整理</p>
+            </div>
+            <span class="count-badge" id="postCountBadge">共 0 篇</span>
+          </div>
+
+          <div class="filter-bar reveal">
+            <label class="search-box">
+              <svg class="icon"><use href="#i-search"/></svg>
+              <input type="search" id="searchInput" placeholder="搜索标题、内容或标签…" autocomplete="off" aria-label="搜索文章">
+            </label>
+            <div class="sort-wrap">
+              <select id="sortSelect" aria-label="排序方式">
+                <option value="new">最新优先</option>
+                <option value="old">最早优先</option>
+              </select>
+            </div>
+          </div>
+          <div class="tag-filter reveal" id="tagFilter" role="group" aria-label="按标签筛选"></div>
+
+          <div class="post-grid" id="postGrid"></div>
+          <div class="empty-state" id="emptyState" hidden>
+            <span class="empty-icon">🔍</span>
+            <h3>没有找到匹配的文章</h3>
+            <p>换个关键词，或者清除筛选条件试试。</p>
+            <button class="btn btn-ghost" id="resetFilters" type="button">清除筛选</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 项目展示 -->
+      <section class="section section-alt" id="projects">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <div>
+              <span class="eyebrow">PROJECTS</span>
+              <h2>做过的一些东西</h2>
+              <p>从想法到上线，喜欢能真正被用起来的作品</p>
+            </div>
+          </div>
+          <div class="project-grid" id="projectGrid"></div>
+        </div>
+      </section>
+
+      <!-- 关于我 -->
+      <section class="section" id="about">
+        <div class="wrap about-grid">
+          <div class="about-left reveal">
+            <span class="eyebrow">ABOUT</span>
+            <h2>关于我</h2>
+            <div id="aboutIntro" class="about-intro"></div>
+            <div class="skills-block">
+              <h3>常用技术 &amp; 兴趣</h3>
+              <div class="skill-list" id="skillList"></div>
+            </div>
+          </div>
+          <div class="about-right reveal">
+            <div class="timeline" id="timeline"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 联系 -->
+      <section class="section section-alt" id="contact">
+        <div class="wrap contact-card reveal">
+          <span class="eyebrow">CONTACT</span>
+          <h2>保持联系</h2>
+          <p>有想法、合作机会，或者只是想聊聊技术与生活，都欢迎给我写信。</p>
+          <div class="contact-actions" id="contactActions"></div>
+          <div class="links-block">
+            <h3>友情链接</h3>
+            <div class="friend-links" id="friendLinks"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ 文章详情视图 ============ -->
+    <article class="post-view" id="postView" hidden>
+      <div class="wrap post-layout">
+        <div class="post-main">
+          <a class="back-link" href="#posts" data-scroll="posts"><svg class="icon"><use href="#i-back"/></svg> 返回文章列表</a>
+          <header class="post-header">
+            <div class="post-meta" id="postMeta"></div>
+            <h1 id="postTitle"></h1>
+            <p class="post-excerpt" id="postExcerpt"></p>
+            <div class="post-tags" id="postTags"></div>
+          </header>
+          <div class="post-cover" id="postCover" aria-hidden="true"></div>
+          <div class="markdown-body" id="postContent"></div>
+          <footer class="post-footer">
+            <div class="post-share">
+              <span>觉得有用？</span>
+              <button class="btn btn-ghost btn-sm" type="button" id="copyLinkBtn">
+                <svg class="icon"><use href="#i-copy"/></svg> 复制文章链接
+              </button>
+            </div>
+            <nav class="post-pager" id="postPager" aria-label="上下篇文章"></nav>
+          </footer>
+        </div>
+        <aside class="post-aside" aria-label="文章目录">
+          <div class="toc-card">
+            <h3>本文目录</h3>
+            <nav id="tocList"></nav>
+          </div>
+        </aside>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-left">
+        <span class="brand-mark small" id="footerMark">星</span>
+        <span>© <span id="footerYear"></span> <span id="footerName">星零</span> · 用 HTML &amp; 一点耐心写成</span>
+      </div>
+      <div class="footer-right" id="footerSocials"></div>
+    </div>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" type="button" aria-label="回到顶部">
+    <svg class="icon"><use href="#i-up"/></svg>
+  </button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
