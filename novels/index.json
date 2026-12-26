@@ -1,8 +1,8 @@
 [
   {
     "slug": "magic-adventure",
-    "title": "魔法历险",
-    "summary": "关于魔法异世界冒险故事。",
+    "title": "魔法历险记",
+    "summary": "异世界魔法冒险之旅",
     "status": "更新中",
     "cover": "indigo",
     "image": "",
@@ -18,9 +18,9 @@
         "slug": "01",
         "title": "第一章 魔法世界",
         "date": "2026-07-10",
-        "file": "xingling-notes/01.md",
-        "minutes": 1,
-        "words": 5449,
+        "file": "magic-adventure/01.md",
+        "minutes": 18,
+        "words": 5453,
         "order": 1
       }
     ]
