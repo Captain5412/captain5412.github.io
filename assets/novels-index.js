@@ -29,8 +29,8 @@ window.NOVEL_INDEX = [
         "title": "第2章 冒险者",
         "date": "2026-06-09",
         "file": "magic-adventure/02-冒险者.md",
-        "minutes": 10,
-        "words": 3234,
+        "minutes": 11,
+        "words": 3238,
         "order": 2
       },
       {
@@ -39,7 +39,7 @@ window.NOVEL_INDEX = [
         "date": "2026-08-02",
         "file": "magic-adventure/03-学渣逆袭.md",
         "minutes": 11,
-        "words": 3315,
+        "words": 3319,
         "order": 3
       },
       {
@@ -47,8 +47,8 @@ window.NOVEL_INDEX = [
         "title": "第4章 不寻常的校运会",
         "date": "2026-07-10",
         "file": "magic-adventure/04-不寻常的校运会.md",
-        "minutes": 17,
-        "words": 5391,
+        "minutes": 18,
+        "words": 5395,
         "order": 4
       },
       {
@@ -56,8 +56,8 @@ window.NOVEL_INDEX = [
         "title": "第5章 公主（上）",
         "date": "2026-08-02",
         "file": "magic-adventure/05-公主（上）.md",
-        "minutes": 13,
-        "words": 4150,
+        "minutes": 14,
+        "words": 4154,
         "order": 5
       },
       {
@@ -65,8 +65,8 @@ window.NOVEL_INDEX = [
         "title": "第6章 公主（下）",
         "date": "2026-08-02",
         "file": "magic-adventure/06-公主（下）.md",
-        "minutes": 9,
-        "words": 2916,
+        "minutes": 10,
+        "words": 2920,
         "order": 6
       },
       {
@@ -75,7 +75,7 @@ window.NOVEL_INDEX = [
         "date": "2026-08-02",
         "file": "magic-adventure/07-朋友.md",
         "minutes": 10,
-        "words": 3095,
+        "words": 3099,
         "order": 7
       },
       {
@@ -84,7 +84,7 @@ window.NOVEL_INDEX = [
         "date": "2026-08-03",
         "file": "magic-adventure/08-适当放松.md",
         "minutes": 10,
-        "words": 3057,
+        "words": 3061,
         "order": 8
       },
       {
@@ -92,8 +92,8 @@ window.NOVEL_INDEX = [
         "title": "第9章 一次期末",
         "date": "2026-08-03",
         "file": "magic-adventure/09-一次期末.md",
-        "minutes": 7,
-        "words": 2257,
+        "minutes": 8,
+        "words": 2261,
         "order": 9
       },
       {
@@ -101,8 +101,8 @@ window.NOVEL_INDEX = [
         "title": "第10章 失踪公主的下落",
         "date": "2026-08-04",
         "file": "magic-adventure/10-失踪公主的下落.md",
-        "minutes": 13,
-        "words": 4077,
+        "minutes": 14,
+        "words": 4081,
         "order": 10
       },
       {
@@ -110,8 +110,8 @@ window.NOVEL_INDEX = [
         "title": "第11章 古代遗迹",
         "date": "2026-08-05",
         "file": "magic-adventure/11-古代遗迹.md",
-        "minutes": 10,
-        "words": 3230,
+        "minutes": 11,
+        "words": 3234,
         "order": 11
       },
       {
@@ -120,7 +120,7 @@ window.NOVEL_INDEX = [
         "date": "2026-08-06",
         "file": "magic-adventure/12-第一公主.md",
         "minutes": 9,
-        "words": 2678,
+        "words": 2682,
         "order": 12
       },
       {
@@ -129,7 +129,7 @@ window.NOVEL_INDEX = [
         "date": "2026-08-09",
         "file": "magic-adventure/13-神秘森林.md",
         "minutes": 10,
-        "words": 3098,
+        "words": 3102,
         "order": 13
       },
       {
@@ -138,7 +138,7 @@ window.NOVEL_INDEX = [
         "date": "2026-08-07",
         "file": "magic-adventure/14-一场噩梦.md",
         "minutes": 13,
-        "words": 3879,
+        "words": 3883,
         "order": 14
       },
       {
@@ -146,8 +146,8 @@ window.NOVEL_INDEX = [
         "title": "第15章 苏醒",
         "date": "2026-08-08",
         "file": "magic-adventure/15-苏醒.md",
-        "minutes": 14,
-        "words": 4477,
+        "minutes": 15,
+        "words": 4481,
         "order": 15
       },
       {
@@ -156,7 +156,7 @@ window.NOVEL_INDEX = [
         "date": "2026-08-09",
         "file": "magic-adventure/16-最大的烟花.md",
         "minutes": 9,
-        "words": 2807,
+        "words": 2811,
         "order": 16
       },
       {
@@ -164,8 +164,8 @@ window.NOVEL_INDEX = [
         "title": "第17章 坠落爱河",
         "date": "2026-08-10",
         "file": "magic-adventure/17-坠落爱河.md",
-        "minutes": 8,
-        "words": 2551,
+        "minutes": 9,
+        "words": 2555,
         "order": 17
       },
       {
@@ -174,7 +174,7 @@ window.NOVEL_INDEX = [
         "date": "2026-08-10",
         "file": "magic-adventure/18-步入初三.md",
         "minutes": 9,
-        "words": 2758,
+        "words": 2762,
         "order": 18
       },
       {
@@ -183,7 +183,7 @@ window.NOVEL_INDEX = [
         "date": "2026-08-11",
         "file": "magic-adventure/19-校园噩梦.md",
         "minutes": 9,
-        "words": 2612,
+        "words": 2616,
         "order": 19
       },
       {
@@ -191,8 +191,8 @@ window.NOVEL_INDEX = [
         "title": "第20章 失踪的国王",
         "date": "2026-08-19",
         "file": "magic-adventure/20-失踪的国王.md",
-        "minutes": 22,
-        "words": 6783,
+        "minutes": 23,
+        "words": 6787,
         "order": 20
       },
       {
@@ -201,7 +201,7 @@ window.NOVEL_INDEX = [
         "date": "2026-08-21",
         "file": "magic-adventure/21-霸凌.md",
         "minutes": 13,
-        "words": 3965,
+        "words": 3969,
         "order": 21
       },
       {
@@ -210,7 +210,7 @@ window.NOVEL_INDEX = [
         "date": "2026-08-25",
         "file": "magic-adventure/22-第三位异世者.md",
         "minutes": 15,
-        "words": 4509,
+        "words": 4513,
         "order": 22
       },
       {
@@ -218,8 +218,8 @@ window.NOVEL_INDEX = [
         "title": "第23章 新人冒险者",
         "date": "2026-08-26",
         "file": "magic-adventure/23-新人冒险者.md",
-        "minutes": 10,
-        "words": 3186,
+        "minutes": 11,
+        "words": 3190,
         "order": 23
       },
       {
@@ -227,8 +227,8 @@ window.NOVEL_INDEX = [
         "title": "第24章 伪装潜入",
         "date": "2026-08-28",
         "file": "magic-adventure/24-伪装潜入.md",
-        "minutes": 14,
-        "words": 4464,
+        "minutes": 15,
+        "words": 4468,
         "order": 24
       },
       {
@@ -237,7 +237,7 @@ window.NOVEL_INDEX = [
         "date": "2026-08-29",
         "file": "magic-adventure/25-逃出暗室.md",
         "minutes": 14,
-        "words": 4287,
+        "words": 4291,
         "order": 25
       },
       {
@@ -245,8 +245,8 @@ window.NOVEL_INDEX = [
         "title": "第26章 重逢",
         "date": "2026-08-31",
         "file": "magic-adventure/26-重逢.md",
-        "minutes": 18,
-        "words": 5555,
+        "minutes": 19,
+        "words": 5559,
         "order": 26
       },
       {
@@ -255,7 +255,7 @@ window.NOVEL_INDEX = [
         "date": "2026-08-31",
         "file": "magic-adventure/27-愉快的周日.md",
         "minutes": 9,
-        "words": 2787,
+        "words": 2791,
         "order": 27
       },
       {
@@ -264,7 +264,7 @@ window.NOVEL_INDEX = [
         "date": "2026-09-01",
         "file": "magic-adventure/28-瑟维西亚城.md",
         "minutes": 13,
-        "words": 3888,
+        "words": 3892,
         "order": 28
       },
       {
@@ -272,8 +272,8 @@ window.NOVEL_INDEX = [
         "title": "第29章 无人村",
         "date": "2026-09-02",
         "file": "magic-adventure/29-无人村.md",
-        "minutes": 11,
-        "words": 3431,
+        "minutes": 12,
+        "words": 3435,
         "order": 29
       },
       {
@@ -281,8 +281,8 @@ window.NOVEL_INDEX = [
         "title": "第30章 理智",
         "date": "2026-09-04",
         "file": "magic-adventure/30-理智.md",
-        "minutes": 10,
-        "words": 3125,
+        "minutes": 11,
+        "words": 3129,
         "order": 30
       },
       {
@@ -291,7 +291,7 @@ window.NOVEL_INDEX = [
         "date": "2026-09-08",
         "file": "magic-adventure/31-信徒.md",
         "minutes": 10,
-        "words": 2954,
+        "words": 2958,
         "order": 31
       },
       {
@@ -300,7 +300,7 @@ window.NOVEL_INDEX = [
         "date": "2026-09-10",
         "file": "magic-adventure/32-不希望只是朋友关系.md",
         "minutes": 15,
-        "words": 4562,
+        "words": 4566,
         "order": 32
       },
       {
@@ -308,8 +308,8 @@ window.NOVEL_INDEX = [
         "title": "第33章 失去",
         "date": "2026-09-18",
         "file": "magic-adventure/33-失去.md",
-        "minutes": 16,
-        "words": 4860,
+        "minutes": 17,
+        "words": 4864,
         "order": 33
       },
       {
@@ -317,8 +317,8 @@ window.NOVEL_INDEX = [
         "title": "第34章 提前放假也有代价",
         "date": "2026-09-27",
         "file": "magic-adventure/34-提前放假也有代价.md",
-        "minutes": 15,
-        "words": 4609,
+        "minutes": 16,
+        "words": 4613,
         "order": 34
       }
     ]
