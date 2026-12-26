@@ -6,10 +6,10 @@
 
 window.SITE = {
   // 👇 身份信息
-  name: "星零大队长",
-  shortName: "星零",
-  englishName: "MCcaptain5412 / Xingling",
-  aliases: ["大队长", "大队长_Captain", "我叫大队长CTN"],
+  name: "星零大队长",          // 中文名
+  shortName: "星零",           // 首页问候用简称
+  englishName: "MCcaptain5412", // 英文常用名
+  xinglingName: "Xingling",    // 「星零」的英文名
   role: "星屹工作室（CTN STUDIO）创始人兼室长",
   siteTitle: "星零大队长 · 星屹工作室 CTN STUDIO",
   tagline: "像素美术 · 建模 · 游戏创作 · 游戏自媒体",
@@ -39,7 +39,7 @@ window.SITE = {
   // 关于我
   about: {
     intro: [
-      "你好，我是星零大队长，英文名 MCcaptain5412 / Xingling，也常被叫作「大队长」「大队长_Captain」「我叫大队长CTN」。",
+      "你好，我是星零大队长，英文常用名 MCcaptain5412，其中「星零」的英文名是 Xingling。",
       "我是星屹工作室（CTN STUDIO）的创始人兼室长，工作室于 2018 年 1 月正式成立。目前在多部作品中担任像素美术与建模工作，同时也在哔哩哔哩以游戏类自媒体创作者的身份分享内容与创作日常。",
       "从一格像素到一整套世界，我关心的是怎么让画面有辨识度、让表达足够准确。这个博客用来沉淀创作笔记、整理作品，也记录工作室一路走来的过程。"
     ],
@@ -66,7 +66,7 @@ window.SITE = {
     },
     {
       name: "哔哩哔哩 · 游戏类自媒体",
-      desc: "以「大队长」的身份在 B 站进行游戏类内容创作，分享游戏体验与创作相关的内容。",
+      desc: "以「星零大队长」的身份在 B 站进行游戏类内容创作，分享游戏体验与创作相关的内容。",
       tags: ["自媒体", "游戏", "视频"],
       url: "https://space.bilibili.com/489185984",
       accent: "amber"

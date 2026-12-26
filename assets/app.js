@@ -55,7 +55,8 @@
     $("#brandMark").textContent = mark;
     $("#footerMark").textContent = mark;
     $("#aboutName").textContent = SITE.name || "星零大队长";
-    $("#aboutEnglish").textContent = SITE.englishName || "";
+    const enNames = [SITE.englishName, SITE.xinglingName].filter(Boolean).join(" · ");
+    $("#aboutEnglish").textContent = enNames;
     $("#brandName").textContent = SITE.name || "星零大队长";
     $("#footerName").textContent = SITE.name || "星零大队长";
     $("#heroName").textContent = SITE.shortName || SITE.name || "星零大队长";
@@ -63,8 +64,7 @@
     $("#heroRole").textContent = SITE.role || "";
     $("#heroTagline").textContent = SITE.tagline || "";
     $("#heroIntro").textContent = SITE.heroIntro || "";
-    $("#heroEnglish").textContent = SITE.englishName || "";
-    $("#heroAliases").textContent = (SITE.aliases || []).join(" / ");
+    $("#heroEnglish").textContent = enNames;
     $("#footerYear").textContent = new Date().getFullYear();
 
     if (SITE.github) $("#headerGithub").href = SITE.github;

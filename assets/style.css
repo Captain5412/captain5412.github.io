@@ -544,7 +544,6 @@ html[data-theme="dark"] .ctn-logo { filter: invert(1); }
   font-family: var(--font-mono); font-size: 12px; color: var(--muted);
   margin: -8px 0 26px;
 }
-.id-sep { opacity: .45; }
 .works-group + .works-group { margin-top: 40px; }
 .works-group-title {
   display: flex; align-items: center; gap: 10px; font-size: 18px; margin: 0 0 18px;
