@@ -610,3 +610,51 @@ html[data-theme="dark"] .ctn-logo { filter: invert(1); }
 }
 .post-cover.with-image { background: var(--surface-2); }
 .post-cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ---------------- 小说与章节 ---------------- */
+.novel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.novel-card {
+  display: flex; flex-direction: column; overflow: hidden; text-decoration: none; color: inherit;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.novel-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: var(--shadow-md); }
+.novel-cover { position: relative; height: 128px; display: grid; place-items: center; overflow: hidden; }
+.novel-cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.novel-cover-mark { font-size: 52px; font-weight: 700; color: rgba(255,255,255,.88); font-family: var(--font-mono); }
+.novel-status {
+  position: absolute; top: 12px; right: 12px; padding: 3px 10px; border-radius: 999px;
+  background: rgba(255,255,255,.9); color: #2b3a34; font-size: 11px; font-weight: 600;
+}
+.novel-body { display: flex; flex-direction: column; flex: 1; padding: 18px 20px 16px; }
+.novel-body h3 { margin: 0 0 8px; font-size: 18px; }
+.novel-body p {
+  margin: 0 0 16px; font-size: 13px; color: var(--muted); line-height: 1.65; flex: 1;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.novel-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted);
+}
+.novel-enter { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-weight: 600; }
+.novel-enter .icon { width: 14px; height: 14px; }
+.novel-intro { margin-bottom: 30px; }
+.chapter-list-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+.chapter-list-head h2 { margin: 0; font-size: 20px; }
+.chapter-list-head span { font-size: 12px; color: var(--muted); }
+.chapter-list { display: flex; flex-direction: column; gap: 10px; }
+.chapter-item {
+  display: flex; align-items: center; gap: 14px; padding: 14px 18px; text-decoration: none; color: inherit;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  transition: border-color .2s, transform .2s, box-shadow .2s;
+}
+.chapter-item:hover { border-color: var(--accent); transform: translateX(3px); box-shadow: var(--shadow-sm); }
+.chapter-num { font-family: var(--font-mono); font-size: 17px; font-weight: 700; color: var(--accent); width: 30px; flex: none; }
+.chapter-info { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.chapter-info strong { font-size: 15px; }
+.chapter-info small { font-size: 12px; color: var(--muted); }
+.chapter-item > .icon { width: 16px; height: 16px; color: var(--muted); flex: none; }
+.chapter-empty { padding: 28px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; }
+@media (max-width: 720px) {
+  .novel-grid { grid-template-columns: 1fr; }
+}

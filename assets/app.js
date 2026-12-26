@@ -5,9 +5,10 @@
   "use strict";
 
   const SITE = window.SITE || {};
-  // 文章与作品索引由 scripts/build-posts.js 从 posts/*.md、works/*.md 自动生成
+  // 文章、作品与小说索引由 scripts/build-posts.js 从 Markdown 文件夹自动生成
   const POSTS = Array.isArray(window.POST_INDEX) ? window.POST_INDEX.slice() : (window.POSTS || []).slice();
   const WORKS = Array.isArray(window.WORK_INDEX) ? window.WORK_INDEX.slice() : [];
+  const NOVELS = Array.isArray(window.NOVEL_INDEX) ? window.NOVEL_INDEX.slice() : [];
   const bodyCache = new Map();
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -101,6 +102,26 @@
         </div>
       </a>`).join("");
 
+    // 小说（来自 novels/<小说>/ 文件夹）
+    $("#novelsCountBadge").textContent = `共 ${NOVELS.length} 本`;
+    $("#novelGrid").innerHTML = NOVELS.map((n) => {
+      const words = (n.chapters || []).reduce((s, c) => s + (c.words || 0), 0);
+      return `<a class="novel-card reveal" href="#/novel/${encodeURIComponent(n.slug)}" aria-label="查看小说：${esc(n.title)}">
+        <div class="novel-cover cover-${esc(n.cover || "indigo")}">
+          ${n.image ? `<img class="novel-cover-img" src="${esc(n.image)}" alt="">` : `<span class="novel-cover-mark">${esc((n.title || "小").charAt(0))}</span>`}
+          <span class="novel-status">${esc(n.status || "连载中")}</span>
+        </div>
+        <div class="novel-body">
+          <h3>${esc(n.title)}</h3>
+          <p>${esc(n.summary || "")}</p>
+          <div class="novel-foot">
+            <span>${(n.chapters || []).length} 章 · 约 ${words} 字</span>
+            <span class="novel-enter">查看目录 ${icon("arrow")}</span>
+          </div>
+        </div>
+      </a>`;
+    }).join("") || `<div class="empty-state"><p>还没有小说。在 novels/ 下新建文件夹并放入 .md 章节，就会自动出现在这里。</p></div>`;
+
     // 关于我
     $("#aboutIntro").innerHTML = (SITE.about?.intro || []).map((p) => `<p>${esc(p)}</p>`).join("");
     $("#skillList").innerHTML = (SITE.about?.skills || []).map((s) => `<span>${esc(s)}</span>`).join("");
@@ -174,13 +195,13 @@
       bodyCache.set(key, item.content);
       return item.content;
     }
-    const packed = kind === "work" ? window.WORK_CONTENT : window.POST_CONTENT;
+    const packed = kind === "work" ? window.WORK_CONTENT : (kind === "novel" ? window.NOVEL_CONTENT : window.POST_CONTENT);
     const ready = packed && packed[item.file];
     if (typeof ready === "string") {
       bodyCache.set(key, ready);
       return ready;
     }
-    const dir = kind === "work" ? "works" : "posts";
+    const dir = kind === "work" ? "works" : (kind === "novel" ? "novels" : "posts");
     const res = await fetch(`${dir}/${encodeURIComponent(item.file)}`);
     if (!res.ok) throw new Error(`内容加载失败（${res.status}）：${item.file}`);
     const md = await res.text();
@@ -385,7 +406,9 @@
       ? `<span>${esc(item.role || "作品")}</span><span>·</span><span>星屹工作室</span>`
       : `<time datetime="${esc(item.date)}">${formatDate(item.date)}</time><span>·</span><span>约 ${item.minutes || readingMinutes(item.content || "")} 分钟阅读</span>`;
     $("#postTitle").textContent = item.title;
-    $("#postExcerpt").textContent = isWork ? "" : (item.excerpt || "");
+    const detailExcerpt = isWork ? "" : (item.excerpt || "");
+    $("#postExcerpt").textContent = detailExcerpt;
+    $("#postExcerpt").hidden = !detailExcerpt;
     $("#postTags").innerHTML = (item.tags || []).map((t) => `<span class="mini-tag">${esc(t)}</span>`).join("");
     const cover = $("#postCover");
     if (isWork && item.image) {
@@ -436,6 +459,119 @@
     }).join("");
     observeReveals();
   }
+
+  /* ---------------- 小说与章节视图 ---------------- */
+  function setupDetailShell(o) {
+    const token = ++state.postToken;
+    state.currentPost = { slug: o.slug || "" };
+    $("#homeView").hidden = true;
+    $("#postView").hidden = false;
+    $("#readProgress").style.width = "0px";
+    const backLink = $("#backLink");
+    backLink.href = o.backHref;
+    if (o.backScroll) backLink.dataset.scroll = o.backScroll;
+    else delete backLink.dataset.scroll;
+    $("#backLinkText").textContent = o.backText;
+    $("#copyLabel").textContent = o.copyLabel;
+    document.title = `${o.title} · ${SITE.name || "个人博客"}`;
+    const meta = $('meta[name="description"]');
+    if (meta) meta.content = o.excerpt || SITE.description || "";
+    $("#postMeta").innerHTML = o.metaHtml;
+    $("#postTitle").textContent = o.title;
+    const excerptEl = $("#postExcerpt");
+    excerptEl.textContent = o.excerpt || "";
+    excerptEl.hidden = !o.excerpt;
+    $("#postTags").innerHTML = (o.tags || []).map((t) => `<span class="mini-tag">${esc(t)}</span>`).join("");
+    const cover = $("#postCover");
+    if (o.coverImage) {
+      cover.className = "post-cover with-image";
+      cover.innerHTML = `<img class="post-cover-img" src="${esc(o.coverImage)}" alt="${esc(o.title)}">`;
+    } else {
+      cover.className = `post-cover cover-${o.cover || "indigo"}`;
+      cover.innerHTML = "";
+    }
+    $("#postPager").innerHTML = o.pagerHtml || "";
+    $("#tocList").innerHTML = "";
+    window.scrollTo({ top: 0, behavior: "auto" });
+    setActiveNav("");
+    return token;
+  }
+  function renderToc() {
+    const headings = $$("#postContent h2, #postContent h3");
+    $("#tocList").innerHTML = headings.map((h, n) => {
+      h.id = `sec-${n}`;
+      return `<a href="#${h.id}" class="${h.tagName === "H3" ? "toc-sub" : ""}" data-toc="${h.id}">${esc(h.textContent)}</a>`;
+    }).join("");
+  }
+  function pagerItem(label, title, cls, href) {
+    if (!href) return `<div class="pager-item ${cls} pager-empty" aria-hidden="true"></div>`;
+    return `<a class="pager-item ${cls}" href="${href}"><small>${esc(label)}</small><strong>${esc(title)}</strong></a>`;
+  }
+  async function showNovel(slug) {
+    const novel = NOVELS.find((n) => n.slug === slug);
+    if (!novel) { location.hash = "#novels"; return; }
+    const chapters = novel.chapters || [];
+    const words = chapters.reduce((s, c) => s + (c.words || 0), 0);
+    const pos = NOVELS.findIndex((n) => n.slug === novel.slug);
+    const prev = pos > 0 ? NOVELS[pos - 1] : null;
+    const next = pos < NOVELS.length - 1 ? NOVELS[pos + 1] : null;
+    const token = setupDetailShell({
+      slug: novel.slug,
+      backHref: "#novels", backScroll: "novels", backText: "返回小说列表", copyLabel: "复制小说链接",
+      title: novel.title,
+      metaHtml: `<span>${esc(novel.status || "连载中")}</span><span>·</span><span>共 ${chapters.length} 章</span><span>·</span><span>约 ${words} 字</span>`,
+      excerpt: novel.summary || "", tags: novel.tags, cover: novel.cover, coverImage: novel.image,
+      pagerHtml: pagerItem("← 上一本", prev ? prev.title : "", "prev", prev ? `#/novel/${encodeURIComponent(prev.slug)}` : "")
+        + pagerItem("下一本 →", next ? next.title : "", "next", next ? `#/novel/${encodeURIComponent(next.slug)}` : "")
+    });
+    let intro = "";
+    if (novel.metaFile) {
+      try { intro = await loadBody("novel", { file: novel.metaFile }); } catch (_) {}
+    }
+    if (token !== state.postToken) return;
+    const chapterList = chapters.map((c, i) => `
+      <a class="chapter-item" href="#/novel/${encodeURIComponent(novel.slug)}/${encodeURIComponent(c.slug)}">
+        <span class="chapter-num">${String(i + 1).padStart(2, "0")}</span>
+        <span class="chapter-info"><strong>${esc(c.title)}</strong><small>${formatDate(c.date)} · 约 ${c.minutes || 1} 分钟</small></span>
+        ${icon("arrow")}
+      </a>`).join("") || `<p class="chapter-empty">这本小说还没有章节，往它的文件夹里放一个 .md 即可自动上架。</p>`;
+    $("#postContent").innerHTML = `${intro ? `<div class="markdown-body novel-intro">${renderMarkdown(intro)}</div>` : ""}
+      <div class="chapter-list-head"><h2>章节目录</h2><span>共 ${chapters.length} 章</span></div>
+      <div class="chapter-list">${chapterList}</div>`;
+    observeReveals();
+  }
+  async function showChapter(novelSlug, chapterSlug) {
+    const novel = NOVELS.find((n) => n.slug === novelSlug);
+    if (!novel) { location.hash = "#novels"; return; }
+    const chapters = novel.chapters || [];
+    const pos = chapters.findIndex((c) => c.slug === chapterSlug);
+    if (pos === -1) { location.hash = `#/novel/${encodeURIComponent(novel.slug)}`; return; }
+    const chapter = chapters[pos];
+    const novelRoute = `#/novel/${encodeURIComponent(novel.slug)}`;
+    const chapterRoute = (c) => `${novelRoute}/${encodeURIComponent(c.slug)}`;
+    const prev = pos > 0 ? chapters[pos - 1] : null;
+    const next = pos < chapters.length - 1 ? chapters[pos + 1] : null;
+    const token = setupDetailShell({
+      slug: novel.slug,
+      backHref: novelRoute, backText: "返回章节目录", copyLabel: "复制章节链接",
+      title: chapter.title,
+      metaHtml: `<span>${esc(novel.title)}</span><span>·</span><span>第 ${pos + 1} / ${chapters.length} 章</span><span>·</span><span>约 ${chapter.minutes || 1} 分钟阅读</span>`,
+      excerpt: "", tags: novel.tags, cover: novel.cover,
+      pagerHtml: pagerItem("← 上一章", prev ? prev.title : "", "prev", prev ? chapterRoute(prev) : "")
+        + pagerItem("下一章 →", next ? next.title : "返回章节目录", "next", next ? chapterRoute(next) : novelRoute)
+    });
+    $("#postContent").innerHTML = "<p>正在加载章节…</p>";
+    let md;
+    try {
+      md = await loadBody("novel", chapter);
+    } catch (err) {
+      md = "> 章节加载失败。如果你是用浏览器直接双击打开 HTML，请启动本地服务器预览：`python -m http.server 8000`。";
+    }
+    if (token !== state.postToken) return;
+    $("#postContent").innerHTML = renderMarkdown(md);
+    renderToc();
+    observeReveals();
+  }
   function showHome() {
     state.postToken++;
     state.currentPost = null;
@@ -460,7 +596,20 @@
   function handleRoute() {
     const hash = location.hash || "#/";
     closeMenu();
-    if (hash.startsWith("#/post/") || hash.startsWith("#/work/")) {
+    if (hash.startsWith("#/novel/")) {
+      const parts = hash.slice("#/novel/".length).split("/");
+      let novelSlug = "", chapterSlug = "";
+      try {
+        novelSlug = decodeURIComponent(parts[0] || "");
+        chapterSlug = decodeURIComponent(parts[1] || "");
+      } catch (_) {}
+      if (novelSlug) {
+        if (chapterSlug) showChapter(novelSlug, chapterSlug);
+        else showNovel(novelSlug);
+      } else {
+        location.hash = "#novels";
+      }
+    } else if (hash.startsWith("#/post/") || hash.startsWith("#/work/")) {
       const isWork = hash.startsWith("#/work/");
       let slug = hash.slice((isWork ? "#/work/" : "#/post/").length);
       try { slug = decodeURIComponent(slug); } catch (_) {}

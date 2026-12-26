@@ -1,7 +1,8 @@
 /* ============================================================
- * 扫描 posts/*.md 与 works/*.md，自动生成：
- *   posts/index.json / assets/posts-index.js / assets/posts-content.js
- *   works/index.json / assets/works-index.js  / assets/works-content.js
+ * 扫描 posts 下的 md、works 下的 md 与 novels 子文件夹中的章节 md，自动生成：
+ *   posts/index.json  / assets/posts-index.js  / assets/posts-content.js
+ *   works/index.json  / assets/works-index.js  / assets/works-content.js
+ *   novels/index.json / assets/novels-index.js / assets/novels-content.js
  *   rss.xml
  *
  * 用法：node scripts/build-posts.js
@@ -113,17 +114,77 @@ function scanMarkdown(dirName, kind) {
   return { index, contents };
 }
 
-function writeBundle(dirName, kind, index, contents) {
+function scanNovels() {
+  const dir = path.join(root, "novels");
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  const folders = fs.readdirSync(dir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && !d.name.startsWith("."))
+    .sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
+  const index = [];
+  const contents = {};
+
+  folders.forEach((folder, i) => {
+    const folderPath = path.join(dir, folder.name);
+    const metaPath = path.join(folderPath, "_meta.md");
+    const meta = fs.existsSync(metaPath)
+      ? parseFrontMatter(fs.readFileSync(metaPath, "utf8"))
+      : { data: {}, body: "" };
+    const metaFile = `${folder.name}/_meta.md`;
+    if (meta.body) contents[metaFile] = meta.body;
+
+    const files = fs.readdirSync(folderPath)
+      .filter((f) => f.toLowerCase().endsWith(".md") && !f.startsWith("_"))
+      .sort((a, b) => a.localeCompare(b, "zh-CN"));
+
+    const chapters = files.map((file, ci) => {
+      const full = path.join(folderPath, file);
+      const { data, body } = parseFrontMatter(fs.readFileSync(full, "utf8"));
+      const stat = fs.statSync(full);
+      const key = `${folder.name}/${file}`;
+      const baseName = file.replace(/\.md$/i, "");
+      contents[key] = body;
+      return {
+        slug: String(data.slug || baseName).trim(),
+        title: String(data.title || baseName.replace(/^\d+[-_.\s]*/, "")),
+        date: data.date ? String(data.date).slice(0, 10) : stat.mtime.toISOString().slice(0, 10),
+        file: key,
+        minutes: readingMinutes(body),
+        words: body.replace(/\s/g, "").length,
+        order: Number.isFinite(Number(data.order)) ? Number(data.order) : ci + 1
+      };
+    }).sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug, "zh-CN"));
+
+    const firstLine = (chapters[0] ? chapters[0].title : "");
+    index.push({
+      slug: String(meta.data.slug || folder.name).trim(),
+      title: String(meta.data.title || folder.name),
+      summary: String(meta.data.summary || meta.data.excerpt || (chapters[0] ? `共 ${chapters.length} 章，从「${firstLine}」开始。` : "暂无章节")),
+      status: String(meta.data.status || "连载中"),
+      cover: COVERS.includes(meta.data.cover) ? meta.data.cover : COVERS[i % COVERS.length],
+      image: String(meta.data.image || ""),
+      tags: toTags(meta.data.tags),
+      order: Number.isFinite(Number(meta.data.order)) ? Number(meta.data.order) : 999,
+      metaFile: meta.body ? metaFile : "",
+      chapters
+    });
+  });
+
+  index.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug, "zh-CN"));
+  return { index, contents };
+}
+
+function writeBundle(dirName, kind, index, contents, outName) {
+  const out = outName || `${kind}s`;
+  const varIndex = kind === "work" ? "WORK_INDEX" : (kind === "novel" ? "NOVEL_INDEX" : "POST_INDEX");
+  const varContent = kind === "work" ? "WORK_CONTENT" : (kind === "novel" ? "NOVEL_CONTENT" : "POST_CONTENT");
   fs.writeFileSync(path.join(root, dirName, "index.json"), JSON.stringify(index, null, 2) + "\n", "utf8");
-  const varIndex = kind === "work" ? "WORK_INDEX" : "POST_INDEX";
-  const varContent = kind === "work" ? "WORK_CONTENT" : "POST_CONTENT";
   fs.writeFileSync(
-    path.join(root, "assets", `${kind}s-index.js`),
+    path.join(root, "assets", `${out}-index.js`),
     `/* 由 scripts/build-posts.js 自动生成，请勿手动编辑 */\nwindow.${varIndex} = ` + JSON.stringify(index, null, 2) + ";\n",
     "utf8"
   );
   fs.writeFileSync(
-    path.join(root, "assets", `${kind}s-content.js`),
+    path.join(root, "assets", `${out}-content.js`),
     `/* 由 scripts/build-posts.js 自动生成，请勿手动编辑 */\nwindow.${varContent} = ` + JSON.stringify(contents, null, 2) + ";\n",
     "utf8"
   );
@@ -138,8 +199,10 @@ function xmlEscape(s) {
 function main() {
   const posts = scanMarkdown("posts", "post");
   const works = scanMarkdown("works", "work");
+  const novels = scanNovels();
   writeBundle("posts", "post", posts.index, posts.contents);
   writeBundle("works", "work", works.index, works.contents);
+  writeBundle("novels", "novel", novels.index, novels.contents, "novels");
 
   // rss.xml：仅订阅文章
   const ctx = { window: {} };
@@ -172,7 +235,8 @@ ${items}
 `;
   fs.writeFileSync(path.join(root, "rss.xml"), xml, "utf8");
 
-  console.log(`已扫描 ${posts.index.length} 篇文章 + ${works.index.length} 件作品，索引、正文包与 RSS 已更新。`);
+  const chapterCount = novels.index.reduce((n, b) => n + b.chapters.length, 0);
+  console.log(`已扫描 ${posts.index.length} 篇文章 + ${works.index.length} 件作品 + ${novels.index.length} 本小说（${chapterCount} 章），索引、正文包与 RSS 已更新。`);
 }
 
 main();
